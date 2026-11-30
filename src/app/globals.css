@@ -97,11 +97,11 @@
 }
 
 @utility display {
-  font-size: clamp(2.875rem, 1.2rem + 6.4vw, 6.75rem);
+  font-size: clamp(3.75rem, 1.2rem + 9vw, 9.25rem);
   font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-  max-width: 9ch;
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  margin-left: -0.045em;
 }
 
 /* Clips a rising word without cutting descenders. */
@@ -167,6 +167,24 @@ pre,
 }
 .sheet[data-state="open"] {
   animation: sheet-in var(--dur-menu) var(--ease-out);
+}
+.sheet-item {
+  animation: sheet-item-in 700ms var(--ease-out) backwards;
+}
+.sheet-item [data-line] {
+  stroke-dasharray: 1;
+  animation: line-in 1.3s 350ms var(--ease-out) backwards;
+}
+@keyframes sheet-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes line-in {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 @keyframes sheet-in {
   from {

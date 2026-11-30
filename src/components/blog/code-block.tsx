@@ -9,7 +9,7 @@ export function CodeBlock({ code, language, children }: { code: string; language
   const name = language && language !== "plaintext" ? language : "code";
 
   return (
-    <div className="my-7 overflow-hidden rounded-xl border border-line bg-surface">
+    <div data-fade data-spot className="my-7 overflow-hidden rounded-xl border border-line bg-surface">
       <div className="flex h-11 items-center justify-between border-b border-line pr-1.5 pl-5 text-[13px] text-ink-3">
         <span>{name}</span>
         <button

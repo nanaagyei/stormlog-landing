@@ -68,7 +68,7 @@ export function BarWord({ text, className }: { text: string; className?: string 
         if (b.heat > 0.01 || target > 0.01) busy = true;
         const passed = still || b.x / w < sweep;
         const t = b.heat;
-        const base = passed ? [42, 49, 54] : [20, 24, 27];
+        const base = passed ? [64, 73, 79] : [20, 24, 27];
         ctx.fillStyle = `rgb(${base[0] + (72 - base[0]) * t} ${base[1] + (214 - base[1]) * t} ${base[2] + (150 - base[2]) * t})`;
         const lift = t * 9;
         ctx.fillRect(b.x - cell * 0.36, b.y - cell * 0.36 - lift, cell * 0.72, cell * 0.72 + lift * 0.5);

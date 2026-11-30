@@ -31,6 +31,8 @@ function NavLink({ item, current, className, onClick }: { item: NavItem; current
 
 export function SiteHeader() {
   const pathname = usePathname();
+  // Articles show reading progress instead.
+  const article = pathname.startsWith("/blogs/");
   const section = useActiveSection(SECTIONS);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function SiteHeader() {
 
       <div className="mx-auto w-full max-w-[1256px] px-3 sm:px-5">
       <div className="pointer-events-auto relative flex h-14 items-center gap-4 overflow-hidden rounded-2xl border border-line-strong/60 bg-canvas/75 pr-2 pl-4 backdrop-blur-xl">
-        <span data-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand" />
+        {article ? null : <span data-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand" />}
         <Link href="/" className="press -ml-2 flex h-10 items-center gap-2.5 rounded-lg px-2 text-[17px] font-medium tracking-[-0.02em]">
           <StormlogMark className="size-[22px]" />
           Stormlog

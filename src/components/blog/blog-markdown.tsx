@@ -49,6 +49,10 @@ function getPreLanguage(node: Element | undefined) {
 }
 
 const markdownComponents: Components = {
+  h2: ({ node, ...props }) => {
+    void node;
+    return <h2 data-fade="" {...props} />;
+  },
   a: ({ href = "", children, node, ...props }) => {
     void node;
     const resolvedHref = resolveBlogHref(href);
@@ -89,7 +93,7 @@ const markdownComponents: Components = {
     );
   },
   table: ({ children }) => (
-    <div className="scroll-thin my-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
+    <div data-fade className="scroll-thin my-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
       <table>{children}</table>
     </div>
   ),

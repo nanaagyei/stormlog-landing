@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { BlogHeading } from "@/lib/blogs";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ export function PostTableOfContents({
   className,
 }: PostTableOfContentsProps) {
   const [activeId, setActiveId] = useState(headings[0]?.id ?? "");
+
+  const marker = useId();
 
   const headingIds = useMemo(() => headings.map((heading) => heading.id), [headings]);
 
@@ -53,12 +56,20 @@ export function PostTableOfContents({
     <nav aria-label="Table of contents">
       <ol className="border-l border-line">
         {headings.map((heading) => (
-          <li key={heading.id}>
+          <li key={heading.id} className="relative">
+            {activeId === heading.id ? (
+              <motion.span
+                layoutId={`toc${marker}`}
+                aria-hidden="true"
+                transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                className="absolute inset-y-0 -left-px w-0.5 rounded-full bg-brand"
+              />
+            ) : null}
             <Link
               href={`#${heading.id}`}
               aria-current={activeId === heading.id ? "location" : undefined}
               className={cn(
-                "-ml-px block border-l border-transparent py-1.5 pl-4 text-sm leading-snug text-ink-3 transition-colors duration-150 hover:text-ink aria-[current]:border-ink aria-[current]:text-ink",
+                "block py-1.5 pl-4 text-sm leading-snug text-ink-3 transition-colors duration-150 hover:text-ink aria-[current]:text-ink",
                 heading.level === 3 && "pl-8"
               )}
             >

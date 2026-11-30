@@ -150,13 +150,17 @@ export function Hero() {
 
         <div className="shell pointer-events-none relative flex h-full flex-col pt-[116px] sm:pt-[132px] lg:justify-center lg:pt-16 lg:pb-10">
           <div ref={copy} className="max-w-[680px]">
-            <h1 id="overview-title" className="display hero-in">
+            <p className="display hero-in">Stormlog</p>
+            <h1
+              id="overview-title"
+              className="hero-in mt-4 max-w-[15ch] text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1.06] font-medium tracking-[-0.04em] [animation-delay:70ms] sm:mt-6"
+            >
               Profile ML training and inference.
             </h1>
-            <p className="hero-in mt-5 max-w-[34ch] text-lg leading-relaxed text-ink-2 [animation-delay:80ms] sm:mt-6 sm:text-xl">
+            <p className="hero-in mt-4 max-w-[34ch] text-lg leading-relaxed text-ink-2 [animation-delay:140ms] sm:mt-6 sm:text-xl">
               See what a model does to its hardware. Keep the evidence.
             </p>
-            <div className="hero-in pointer-events-auto mt-7 flex flex-wrap items-center gap-3 [animation-delay:160ms] sm:mt-9">
+            <div className="hero-in pointer-events-auto mt-6 flex flex-wrap items-center gap-3 [animation-delay:210ms] sm:mt-9">
               <span data-magnetic>
                 <a href="#quickstart" className={button({ size: "lg" })}>
                   Start profiling

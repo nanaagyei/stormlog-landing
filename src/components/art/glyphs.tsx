@@ -122,3 +122,45 @@ export function TrafficArt() {
     </ul>
   );
 }
+
+/** A normal series with one slow window, found. */
+export function SlowWindowArt() {
+  return (
+    <svg viewBox="0 0 360 120" aria-hidden="true" className="h-auto w-full">
+      <rect x="196" y="6" width="84" height="108" rx="8" fill="var(--color-warning)" opacity="0.1" />
+      {Array.from({ length: 30 }, (_, i) => {
+        const slow = i >= 17 && i <= 22;
+        const h = slow ? 44 + Math.sin((i - 17) * 0.63) * 40 : 14 + ((i * 7) % 5) * 3;
+        return <rect key={i} data-mark x={6 + i * 11.8} y={108 - h} width="6.5" height={h} rx="2" fill={slow ? "var(--color-warning)" : "var(--color-ink-3)"} opacity={slow ? 1 : 0.5} />;
+      })}
+    </svg>
+  );
+}
+
+/** One source, many sinks. */
+export function ExportArt() {
+  return (
+    <svg viewBox="0 0 360 120" aria-hidden="true" className="h-auto w-full">
+      {[14, 37, 60, 83, 106].map((y, i) => (
+        <g key={y}>
+          <path {...line} data-line d={`M56 60C150 60 170 ${y} 300 ${y}`} stroke={i % 2 ? "var(--color-ink-3)" : "var(--color-brand)"} strokeWidth="1.75" />
+          <rect data-mark x="300" y={y - 7} width="14" height="14" rx="4" fill="var(--color-elevated)" stroke={i % 2 ? "var(--color-ink-3)" : "var(--color-brand)"} />
+        </g>
+      ))}
+      <rect x="20" y="42" width="36" height="36" rx="8" fill="var(--color-elevated)" stroke="var(--color-brand)" />
+    </svg>
+  );
+}
+
+/** The same content in fewer blocks. */
+export function CompactArt() {
+  return (
+    <svg viewBox="0 0 360 120" aria-hidden="true" className="h-auto w-full">
+      {Array.from({ length: 44 }, (_, i) => {
+        const col = i % 22;
+        const kept = col < 15;
+        return <rect key={i} data-mark x={10 + col * 15.6} y={34 + Math.floor(i / 22) * 28} width="11" height="22" rx="3" fill={kept ? "var(--color-brand)" : "none"} stroke={kept ? "none" : "var(--color-line-strong)"} strokeDasharray="3 3" opacity={kept ? 0.9 - col * 0.025 : 1} />;
+      })}
+    </svg>
+  );
+}

@@ -4,7 +4,7 @@ import { DOCS_BASE } from "@/data/navigation";
 
 const SOURCES = [
   ["Training", "PyTorch, TensorFlow, JAX, MLX", "gpumemprof track"],
-  ["Inference", "vLLM, MLX-LM, any OpenAI-compatible server", "stormlog infer profile"],
+  ["Inference", "vLLM, MLX-LM, MLX-Audio, any OpenAI-compatible server", "stormlog infer profile"],
 ];
 const USES = [
   ["Explore", "Terminal UI, query, plots"],

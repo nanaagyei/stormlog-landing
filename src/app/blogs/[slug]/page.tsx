@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BlogMarkdown } from "@/components/blog/blog-markdown";
@@ -48,9 +49,14 @@ export async function generateMetadata({
 
 function PostLink({ label, post }: { label: string; post: BlogPostPreview }) {
   return (
-    <Link href={`/blogs/${post.slug}`} className="press -mx-4 block rounded-xl px-4 py-4 hover:bg-surface">
+    <Link
+      href={`/blogs/${post.slug}`}
+      data-spot
+      data-fade
+      className="flex min-h-36 flex-col justify-between rounded-2xl border border-line bg-surface p-6 sm:p-7"
+    >
       <span className="text-sm text-ink-3">{label}</span>
-      <span className="mt-1 block text-lg font-medium tracking-[-0.01em]">{post.title}</span>
+      <span className="mt-6 block text-xl leading-snug font-medium tracking-[-0.025em]">{post.title}</span>
     </Link>
   );
 }
@@ -66,7 +72,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <>
       <ReadingProgress />
-      <div className="shell pt-10 pb-20 lg:pt-14 lg:pb-28">
+      <div className="relative -mt-[76px] overflow-x-clip pt-[76px]">
+      <div aria-hidden="true" className="hero-light absolute inset-x-0 top-0 h-[760px]" />
+      <div className="shell relative pt-10 pb-20 lg:pt-14 lg:pb-28">
         <Link
           href="/blogs"
           className="press -ml-2 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-ink-2 hover:text-ink"
@@ -75,11 +83,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           Blog
         </Link>
 
-        <header className="mt-6 max-w-[52rem]">
-          <h1 className="text-[clamp(2.125rem,1.5rem+2.4vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.035em]">
+        <header className="mt-8 max-w-[64rem]">
+          <h1 className="hero-in text-[clamp(2.25rem,1.4rem+3.4vw,4.5rem)] leading-[1.03] font-medium tracking-[-0.045em]">
             {post.title}
           </h1>
-          <p className="lede mt-5">{post.description}</p>
+          <p className="lede hero-in mt-6 [animation-delay:80ms]">{post.description}</p>
           <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-3">
             <time dateTime={post.publishedAt}>{formatPublished(post.publishedAt)}</time>
             <span>{post.readTimeLabel}</span>
@@ -92,7 +100,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </p>
         </header>
 
-        <div className="mt-12 border-t border-line pt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-16 lg:pt-14">
+        {/* Phones start with the text: the capture is unreadable there and delays the first paint. */}
+        <div data-lay className="mt-12 max-sm:hidden lg:mt-16">
+          <div data-tilt="2">
+            <div data-spot className="rounded-2xl border border-line-strong/60 bg-surface p-2 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)]">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-[#1e1e1e] lg:aspect-[21/9]">
+                <Image src={post.thumbnail} alt="" fill sizes="(min-width: 1296px) 1216px, 94vw" className="object-cover object-[0%_8%]" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 pt-2 lg:mt-20 lg:grid lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-16 lg:pt-14">
           <div className="min-w-0">
             <PostTableOfContents headings={post.headings} collapsible className="mb-10 lg:hidden" />
             <article id="blog-article-content" className="max-w-[48rem]">
@@ -104,13 +123,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </aside>
         </div>
 
-        <nav aria-label="More articles" className="mt-16 grid gap-x-12 gap-y-2 border-t border-line pt-8 md:grid-cols-2">
+        <nav aria-label="More articles" className="mt-24 grid gap-5 md:grid-cols-2">
           {post.previousPost ? <PostLink label="Previous" post={post.previousPost} /> : null}
           {post.nextPost ? <PostLink label="Next" post={post.nextPost} /> : null}
           {related.map((item) => (
             <PostLink key={item.slug} label="Related" post={item} />
           ))}
         </nav>
+      </div>
       </div>
     </>
   );

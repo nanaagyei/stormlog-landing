@@ -2,12 +2,8 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowRight, RotateCw } from "lucide-react";
-import {
-  StatusScreen,
-  statusPrimaryAction,
-  statusSecondaryAction,
-} from "@/components/layout/status-screen";
+import { StatusScreen } from "@/components/layout/status-screen";
+import { button } from "@/components/ui/button";
 
 export default function GlobalError({
   error,
@@ -17,32 +13,22 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Surface the real failure in the console for anyone debugging from the
-    // browser; the digest is the only handle a user can quote back.
+    // The digest is the only handle a reader can quote back.
     console.error(error);
   }, [error]);
 
   return (
     <StatusScreen
-      frameLabel="stormlog.dev"
-      frameLines={[
-        { text: "render failed", dim: true },
-        { text: "500  unhandled exception", accent: true },
-        ...(error.digest
-          ? [{ text: `digest ${error.digest}`, dim: true }]
-          : []),
-      ]}
-      title="Something broke on our side."
-      description="This page failed to render. Trying again often clears it — if it does not, the reference above helps us trace what happened."
+      title="This page failed to render."
+      description="Trying again often clears it. If it keeps failing, open an issue and include the reference below."
+      detail={error.digest}
       actions={
         <>
-          <button type="button" onClick={reset} className={statusPrimaryAction}>
-            <RotateCw className="size-3.5" aria-hidden="true" />
+          <button type="button" onClick={reset} className={button()}>
             Try again
           </button>
-          <Link href="/" className={statusSecondaryAction}>
-            Back to overview
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+          <Link href="/" className={button({ variant: "secondary" })}>
+            Go to the homepage
           </Link>
         </>
       }

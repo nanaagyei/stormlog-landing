@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Stormlog — Real-time GPU Memory Profiling",
+    name: "Stormlog",
     short_name: "Stormlog",
     description:
-      "Open-source GPU memory profiling for PyTorch and TensorFlow. Real-time monitoring, leak detection, diagnostics, and exportable timelines across CLI, Python API, and Textual TUI.",
+      "Open-source memory and performance profiling for ML training and inference.",
     start_url: "/",
     display: "standalone",
-    background_color: "#030816",
-    theme_color: "#030816",
+    background_color: "#090b0c",
+    theme_color: "#090b0c",
     orientation: "portrait-primary",
     scope: "/",
     id: "/",

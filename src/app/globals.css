@@ -4,110 +4,191 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Roles, not swatches. See docs/website-redesign/DESIGN-SYSTEM.md. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-canvas: #090b0c;
+  --color-surface: #111416;
+  --color-elevated: #1a1e21;
+  --color-line: #23282c;
+  --color-line-strong: #353c41;
+  --color-ink: #f0f2f1;
+  --color-ink-2: #a9b1b5;
+  --color-ink-3: #8b9499;
+  --color-brand: #40c589;
+  --color-on-light: #0b0d0e;
+  --color-warning: #e5ae58;
+  --color-error: #e88080;
 
-  --color-emerald: #40c786;
-  --color-emerald-muted: rgba(64, 199, 134, 0.15);
-  /* Tertiary text: captions, placeholders, idle icons. One visible step below
-     --muted-foreground, still clearing WCAG AA 4.5:1 on deep (6.50:1),
-     surface (5.78:1) and surface-2 (4.87:1). Replaces the opacity-stepped
-     muted-foreground/30..70 variants, which bottomed out at 1.68:1. */
-  --color-muted-dim: #909499;
-  /* Prose emphasis: <em> sits between body grey and Print White. */
-  --color-prose-em: #ced1d6;
-  /* Link hover: accent stepped up in lightness, AA on deep (12.08:1). */
-  --color-emerald-hover: #6adfa1;
-  --color-surface: #141920;
-  --color-surface-2: #22282f;
-  --color-deep: #060a10;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --font-heading: var(--font-clash-grotesk);
-  --font-sans: var(--font-satoshi);
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", monospace;
+  /* Concentric: a control inside a panel uses panel radius minus padding. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #060a10;
-  --foreground: #f5f7fa;
-  --card: #141920;
-  --card-foreground: #f5f7fa;
-  --popover: #141920;
-  --popover-foreground: #f5f7fa;
-  --primary: #40c786;
-  --primary-foreground: #060a10;
-  --secondary: #22282f;
-  --secondary-foreground: #f5f7fa;
-  --muted: #141920;
-  --muted-foreground: #a1a7ae;
-  --accent: #40c786;
-  --accent-foreground: #060a10;
-  --destructive: #e56963;
-  --border: rgba(255, 255, 255, 0.06);
-  --input: rgba(255, 255, 255, 0.06);
-  --ring: #40c786;
-}
-
-.dark {
-  --background: #060a10;
-  --foreground: #f5f7fa;
-  --card: #141920;
-  --card-foreground: #f5f7fa;
-  --popover: #141920;
-  --popover-foreground: #f5f7fa;
-  --primary: #40c786;
-  --primary-foreground: #060a10;
-  --secondary: #22282f;
-  --secondary-foreground: #f5f7fa;
-  --muted: #141920;
-  --muted-foreground: #a1a7ae;
-  --accent: #40c786;
-  --accent-foreground: #060a10;
-  --destructive: #e56963;
-  --border: rgba(255, 255, 255, 0.06);
-  --input: rgba(255, 255, 255, 0.06);
-  --ring: #40c786;
+  color-scheme: dark;
+  --dur-feedback: 100ms;
+  --dur-hover: 150ms;
+  --dur-menu: 200ms;
+  --dur-view: 300ms;
+  --header-h: 60px;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--color-line);
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 8px);
   }
   body {
-    @apply bg-deep text-foreground;
-
+    background: var(--color-canvas);
+    color: var(--color-ink);
     min-height: 100dvh;
+    font-feature-settings: "ss03" off;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
   }
   ::selection {
-    background: rgba(64, 199, 134, 0.2);
-    color: #f5f7fa;
+    background: #24513d;
+    color: var(--color-ink);
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 1296px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @variant sm {
+    padding-inline: 32px;
+  }
+}
+
+@utility heading-section {
+  font-size: clamp(2rem, 1.45rem + 2.1vw, 2.875rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+}
+
+@utility lede {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+  max-width: 60ch;
+}
+
+@utility text-link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--dur-hover) ease;
+  &:hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+@utility press {
+  transition:
+    transform var(--dur-feedback) var(--ease-out),
+    background-color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+* {
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+pre,
+.scroll-thin {
+  scrollbar-width: thin;
+}
+
+/* Tab panels and the hero view switch: a short cross-fade, interruptible. */
+.view-in {
+  animation: view-in var(--dur-view) var(--ease-out);
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.overlay[data-state="open"] {
+  animation: view-in var(--dur-menu) ease;
+}
+.sheet[data-state="open"] {
+  animation: sheet-in var(--dur-menu) var(--ease-out);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Native range, restyled once and used by every chart scrubber. */
+.scrub {
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--color-line-strong);
+}
+.scrub::-moz-range-track {
+  height: 2px;
+  background: var(--color-line-strong);
+}
+.scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 3px;
+  background: var(--color-ink);
+}
+.scrub::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -119,245 +200,159 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not a tiny duration: that makes inherited visibility lag one level per frame. */
+    transition: none !important;
   }
 }
 
-
-.accent-glow {
-  box-shadow: 0 0 40px rgba(64, 199, 134, 0.08);
-}
-
-
-::-webkit-scrollbar {
-  width: 5px;
-}
-::-webkit-scrollbar-track {
-  background: #060a10;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
+/* ------------------------------------------------------------------ Article */
 
 .blog-prose {
-  color: #a1a7ae;
+  color: #c3c9cc;
   font-size: 1.0625rem;
-  line-height: 1.85;
+  line-height: 1.75;
 }
-
-/* Reading measure. The `ch` unit measures the "0" glyph, which is ~1.3x wider
-   than the average lowercase character in Satoshi — so 68ch rendered ~85 real
-   characters and never bound the column. 55ch lands at ~72 actual characters,
-   inside the 65-75 target. Code blocks, tables and figures keep the full column
-   width because they are scanned, not read line by line. */
 .blog-prose > p,
 .blog-prose > ul,
 .blog-prose > ol,
-.blog-prose > blockquote,
-.blog-prose > h1,
-.blog-prose > h2,
-.blog-prose > h3,
-.blog-prose > h4 {
-  max-width: 55ch;
+.blog-prose > blockquote {
+  max-width: 42.5rem;
 }
-
 .blog-prose > :first-child {
   margin-top: 0;
 }
-
 .blog-prose > :last-child {
   margin-bottom: 0;
 }
-
 .blog-prose h1,
 .blog-prose h2,
 .blog-prose h3,
 .blog-prose h4 {
-  color: #f5f7fa;
-  font-family: var(--font-clash-grotesk);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  margin-top: 3rem;
-  margin-bottom: 1rem;
-  scroll-margin-top: 7rem;
+  color: var(--color-ink);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  margin-top: 3.25rem;
+  margin-bottom: 0.9rem;
+  max-width: 42.5rem;
 }
-
 .blog-prose h2 {
-  font-size: clamp(1.75rem, 1.15rem + 1.4vw, 2.5rem);
+  font-size: 1.75rem;
 }
-
 .blog-prose h3 {
-  font-size: clamp(1.35rem, 1.05rem + 0.7vw, 1.75rem);
+  font-size: 1.3125rem;
+  margin-top: 2.25rem;
 }
-
 .blog-prose p,
 .blog-prose ul,
 .blog-prose ol,
 .blog-prose blockquote {
-  margin-block: 1.25rem;
+  margin-block: 1.2rem;
 }
-
 .blog-prose strong {
-  color: #f5f7fa;
+  color: var(--color-ink);
   font-weight: 600;
 }
-
-.blog-prose em {
-  color: var(--color-prose-em);
-}
-
 .blog-prose a {
-  color: #40c786;
+  color: var(--color-ink);
   text-decoration: underline;
-  text-decoration-color: rgba(64, 199, 134, 0.35);
+  text-decoration-color: var(--color-ink-3);
   text-underline-offset: 0.24em;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  overflow-wrap: anywhere;
 }
-
 .blog-prose a:hover {
-  color: var(--color-emerald-hover);
-  text-decoration-color: rgba(64, 199, 134, 0.6);
+  text-decoration-color: var(--color-ink);
 }
-
+.blog-prose ul {
+  list-style: disc;
+}
+.blog-prose ol {
+  list-style: decimal;
+}
 .blog-prose ul,
 .blog-prose ol {
   padding-left: 1.3rem;
 }
-
+.blog-prose li::marker {
+  color: var(--color-ink-3);
+}
 .blog-prose li + li {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
 }
-
 .blog-prose blockquote {
-  border-left: 2px solid rgba(64, 199, 134, 0.4);
-  background: rgba(64, 199, 134, 0.04);
-  border-radius: 0 0.5rem 0.5rem 0;
-  padding: 1rem 1.25rem;
-  color: #a1a7ae;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  border-radius: 8px;
+  padding: 0.9rem 1.15rem;
 }
-
+.blog-prose blockquote p {
+  margin: 0;
+}
 .blog-prose hr {
-  margin-block: 2.5rem;
+  margin-block: 2.75rem;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--color-line);
 }
-
 .blog-prose :not(pre) > code {
-  /* Long identifiers (torch.cuda.memory_allocated()) are unbreakable tokens and
-     push the whole paragraph past a phone viewport. Let them wrap. */
   overflow-wrap: anywhere;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(9, 9, 11, 0.9);
-  border-radius: 0.375rem;
-  padding: 0.15rem 0.4rem;
-  color: #40c786;
-  font-size: 0.92em;
+  background: var(--color-elevated);
+  border-radius: 4px;
+  padding: 0.12rem 0.36rem;
+  color: var(--color-ink);
+  font-size: 0.88em;
 }
-
 .blog-prose table {
   width: 100%;
-  min-width: 640px;
+  min-width: 600px;
   border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
-
-.blog-prose thead {
-  background: rgba(255, 255, 255, 0.03);
-}
-
 .blog-prose th,
 .blog-prose td {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 0.95rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.75rem 1rem 0.75rem 0;
   text-align: left;
   vertical-align: top;
 }
-
 .blog-prose th {
-  color: #f5f7fa;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--color-ink);
+  font-weight: 500;
 }
-
 .blog-prose .blog-heading-anchor {
   margin-left: 0.5rem;
-  color: rgba(64, 199, 134, 0.7);
+  color: var(--color-ink-3);
   text-decoration: none;
   opacity: 0;
-  transition: opacity 150ms ease;
 }
-
-.blog-prose h2:hover .blog-heading-anchor,
-.blog-prose h3:hover .blog-heading-anchor,
-.blog-prose h4:hover .blog-heading-anchor,
+.blog-prose :is(h2, h3, h4):hover .blog-heading-anchor,
 .blog-prose .blog-heading-anchor:focus {
   opacity: 1;
 }
-
 .blog-prose [data-rehype-pretty-code-figure] {
   margin: 0;
 }
-
 .blog-prose pre {
   margin: 0;
-  padding: 1.25rem 1.35rem 1.4rem;
+  padding: 1.1rem 1.25rem 1.2rem;
   overflow-x: auto;
   background: transparent !important;
-  color: #f5f7fa;
+  color: var(--color-ink);
 }
-
 .blog-prose pre code {
   display: grid;
   min-width: 100%;
-  font-size: 0.92rem;
-  line-height: 1.75;
+  font-size: 0.875rem;
+  line-height: 1.7;
 }
-
-.blog-prose pre [data-line] {
-  padding-inline: 0;
-}
-
 .blog-prose pre [data-highlighted-line] {
-  margin-inline: -1rem;
-  border-left: 2px solid rgba(64, 199, 134, 0.55);
-  background: rgba(64, 199, 134, 0.07);
-  padding-inline: calc(1rem - 2px) 1rem;
+  background: var(--color-elevated);
 }
 
-@media (max-width: 768px) {
-  .blog-prose {
-    font-size: 1rem;
-    line-height: 1.8;
-  }
-
-  .blog-prose h1,
-  .blog-prose h2,
-  .blog-prose h3,
-  .blog-prose h4 {
-    scroll-margin-top: 6rem;
-  }
-
-  .blog-prose table {
-    min-width: 560px;
-  }
-}
-
-/* Syntax-token contrast floor.
-   vitesse-dark ships three tokens that fail WCAG AA against the code frame's
-   `deep` fill at 15.6px: punctuation #666666 (3.46:1, the most frequent token
-   on the page), string glyphs #C98A7D77 (2.33:1) and comments #758575DD
-   (4.06:1). PRODUCT.md sets AA as the baseline and DESIGN.md names the
-   Readable Floor Rule, so the theme is corrected rather than replaced — its
-   low-chroma character is the reason it was chosen. Shiki writes inline
-   styles, hence the !important. */
+/* vitesse-dark ships three tokens below AA on our surface; Shiki writes inline
+   styles, hence !important. */
 .blog-prose pre code [style*="#666666"] {
-  color: #8a8a8a !important;
+  color: #8f8f8f !important;
 }
 .blog-prose pre code [style*="#758575DD"],
 .blog-prose pre code [style*="#758575dd"] {

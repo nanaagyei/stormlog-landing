@@ -1,22 +1,37 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-export function useCopyToClipboard(resetDelay = 2000) {
-  const [copied, setCopied] = useState(false);
+type CopyStatus = "idle" | "copied" | "failed";
+
+/**
+ * When the clipboard is unavailable (denied permission, insecure context) the
+ * text in `fallbackRef` is selected so it can be copied by hand.
+ */
+export function useCopyToClipboard<T extends HTMLElement>(resetDelay = 2000) {
+  const [status, setStatus] = useState<CopyStatus>("idle");
+  const fallbackRef = useRef<T>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = useCallback(
     async (text: string) => {
+      clearTimeout(timer.current);
       try {
         await navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), resetDelay);
+        setStatus("copied");
+        timer.current = setTimeout(() => setStatus("idle"), resetDelay);
       } catch {
-        setCopied(false);
+        setStatus("failed");
+        const selection = window.getSelection();
+        if (fallbackRef.current && selection) {
+          selection.selectAllChildren(fallbackRef.current);
+        }
       }
     },
     [resetDelay]
   );
 
-  return { copied, copy };
+  return { status, copy, fallbackRef };
 }

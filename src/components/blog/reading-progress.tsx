@@ -35,7 +35,7 @@ export function ReadingProgress() {
       {/* scaleX rather than width: transform is compositor-only, so this does
           not trigger layout on every scroll frame. */}
       <div
-        className="h-full origin-left bg-emerald transition-transform duration-200 ease-out motion-reduce:transition-none"
+        className="h-full origin-left bg-ink transition-transform duration-200 ease-out motion-reduce:transition-none"
         style={{ transform: `scaleX(${progress / 100})` }}
       />
     </div>

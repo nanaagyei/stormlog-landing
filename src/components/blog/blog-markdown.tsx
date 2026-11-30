@@ -89,7 +89,7 @@ const markdownComponents: Components = {
     );
   },
   table: ({ children }) => (
-    <div className="my-8 overflow-x-auto rounded-xl border border-white/[0.06] bg-surface">
+    <div className="scroll-thin my-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
       <table>{children}</table>
     </div>
   ),

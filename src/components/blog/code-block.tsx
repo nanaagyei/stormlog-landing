@@ -4,35 +4,37 @@ import { Check, Copy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
-interface CodeBlockProps {
-  code: string;
-  language?: string;
-  children: ReactNode;
-}
-
-export function CodeBlock({ code, language, children }: CodeBlockProps) {
-  const { copied, copy } = useCopyToClipboard();
+export function CodeBlock({ code, language, children }: { code: string; language?: string; children: ReactNode }) {
+  const { status, copy, fallbackRef } = useCopyToClipboard<HTMLPreElement>();
+  const name = language && language !== "plaintext" ? language : "code";
 
   return (
-    <div className="group relative my-6 overflow-hidden rounded-lg border border-white/[0.06] bg-deep">
-      <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-dim">
-          {language || "code"}
-        </span>
+    <div className="my-7 overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="flex h-11 items-center justify-between border-b border-line pr-1.5 pl-5 text-[13px] text-ink-3">
+        <span>{name}</span>
         <button
           type="button"
           onClick={() => copy(code)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.06] px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-white/[0.12] hover:text-foreground"
-          aria-label={`Copy ${language || "code"} snippet`}
+          aria-label={`Copy ${name} snippet`}
+          className="press inline-flex h-8 items-center gap-2 rounded-md px-2.5 text-ink-2 hover:bg-elevated hover:text-ink"
         >
-          {copied ? <Check className="size-3 text-emerald" /> : <Copy className="size-3" />}
-          {copied ? "Copied" : "Copy"}
+          {status === "copied" ? (
+            <Check aria-hidden="true" className="size-3.5" />
+          ) : (
+            <Copy aria-hidden="true" className="size-3.5" />
+          )}
+          {status === "copied" ? "Copied" : "Copy"}
         </button>
       </div>
-      {/* Must stay a <pre>: it is what carries `white-space: pre`. Rendering
-          the children in a plain div collapses indentation and blank lines,
-          which silently breaks every Python sample. */}
-      <pre className="overflow-x-auto">{children}</pre>
+      {/* Must stay a <pre>: it carries `white-space: pre`. */}
+      <pre ref={fallbackRef} tabIndex={0} aria-label={`${name} snippet`} className="overflow-x-auto">
+        {children}
+      </pre>
+      {status === "failed" ? (
+        <p role="alert" className="px-5 pb-3 text-[13px] text-warning">
+          Clipboard is blocked. The text is selected, so copy it with your keyboard.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -232,8 +232,8 @@ test("hero: scroll opens the stack and names its sheets", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("every scroll reveal ends visible", async ({ page }) => {
-  await page.goto("/");
+for (const path of ["/", "/blogs", POST]) test(`every scroll reveal ends visible on ${path}`, async ({ page }) => {
+  await page.goto(path);
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 400) {
@@ -248,6 +248,36 @@ test("every scroll reveal ends visible", async ({ page }) => {
       )
     )
     .toBe(0);
+});
+
+test("scroll effects attach after client navigation", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Blog" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Writing on memory/ })).toBeVisible();
+  // Below the fold, so it waits for the scroll.
+  await expect(page.locator("ol [data-fade]").last()).toHaveCSS("opacity", "0");
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await expect(page.locator("ol [data-fade]").last()).toHaveCSS("opacity", "1");
+});
+
+test("release dialog lists the release and copies the upgrade", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /what changed/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(dialog.getByRole("button", { name: "Copy pip install --upgrade stormlog" })).toBeVisible();
+  const overflow = await dialog.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("every framework logo loads", async ({ page }) => {
+  await page.goto("/");
+  const logos = page.locator('img[src^="/images/logos/"]');
+  await logos.first().scrollIntoViewIfNeeded();
+  expect(await logos.count()).toBe(14);
+  await logos.evaluateAll((all: HTMLImageElement[]) => all.forEach((img) => (img.loading = "eager")));
+  await expect.poll(() => logos.evaluateAll((all: HTMLImageElement[]) => all.filter((img) => !img.naturalWidth).length)).toBe(0);
 });
 
 test("background motion can be paused", async ({ page }) => {

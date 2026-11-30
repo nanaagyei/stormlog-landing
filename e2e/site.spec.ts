@@ -35,6 +35,10 @@ for (const path of ["/", "/blogs", POST]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(path);
     await page.waitForLoadState("networkidle");
+    // Axe needs the settled state: mid-scroll words are dimmed on purpose.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await page.waitForLoadState("networkidle");
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -106,6 +110,7 @@ test("comparison divider: pointer, keyboard, buttons", async ({ page }) => {
   await page.goto("/");
   const slider = page.getByRole("slider", { name: /Divider/ });
   await slider.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
   const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + 60);
   await page.mouse.down();
@@ -203,13 +208,69 @@ test("content is readable without JavaScript", async ({ browser, baseURL }) => {
   await context.close();
 });
 
-test("workflow works with reduced motion", async ({ page }) => {
+test("reduced motion: native scroll, finished state, nothing hidden", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const flow = page.locator("#workflow");
-  await expect(flow.getByText("Trace the path")).toBeHidden();
-  await flow.getByRole("radio", { name: "Inference" }).click();
-  await expect(flow.getByText("run.jsonl")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await expect(page.locator("#workflow").getByText("One artifact")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause background motion" })).toBeHidden();
+  const hidden = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-fade], [data-words] [data-word], [data-mark]")].filter((el) => getComputedStyle(el).opacity !== "1").length
+  );
+  expect(hidden).toBe(0);
+});
+
+test("hero: scroll opens the stack and names its sheets", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  const label = page.locator("#overview li").last();
+  await expect(label).toHaveCSS("opacity", "0");
+  await page.evaluate(() => scrollTo(0, innerHeight * 1.6));
+  await expect(label).toHaveCSS("opacity", "1");
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("every scroll reveal ends visible", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => [...document.querySelectorAll("[data-fade], [data-words] [data-word]")].filter((el) => getComputedStyle(el).opacity !== "1").length
+      )
+    )
+    .toBe(0);
+});
+
+test("background motion can be paused", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Pause background motion" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+});
+
+test("wheel scrolls the page, but not behind a dialog", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+  await page.mouse.move(600, 500);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  await page.waitForTimeout(1500);
+  const before = await page.evaluate(() => scrollY);
+  await page.getByRole("button", { name: /what changed/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(500);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(5);
 });
 
 test("unknown routes return the 404 page", async ({ page }) => {

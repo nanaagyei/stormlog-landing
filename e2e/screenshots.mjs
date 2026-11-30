@@ -27,9 +27,10 @@ const shot = (target, name, options = {}) =>
 const d = await open("/", 1440, 900);
 await shot(d, "home-desktop", { fullPage: true });
 await shot(d, "hero-desktop");
-await d.locator("#overview").getByRole("radio", { name: "Inference" }).click();
+const frame = d.getByRole("region", { name: "Stormlog in the terminal" });
+await frame.getByRole("radio", { name: "Inference" }).click();
 await d.waitForTimeout(900);
-await shot(d, "hero-desktop-inference");
+await shot(frame, "product-frame-inference");
 await d.getByRole("button", { name: /v0\.|new/i }).first().click();
 await d.waitForTimeout(400);
 await shot(d, "whats-new-desktop");
@@ -45,6 +46,37 @@ await d.locator("#tui").getByRole("tab", { name: "MLX" }).click();
 await d.waitForTimeout(800);
 await shot(d.locator("#tui"), "tui-mlx");
 await shot(d.locator("footer"), "footer");
+
+// Scroll and pointer states, with motion on.
+const gpu = await chromium.launch({ args: ["--use-gl=angle", "--enable-gpu"] });
+const x = await gpu.newPage({ viewport: { width: 1440, height: 900 } });
+await x.goto(base);
+await x.waitForTimeout(2000);
+await x.mouse.move(900, 400);
+await x.mouse.move(1000, 470, { steps: 20 });
+await x.waitForTimeout(700);
+await shot(x, "motion-hero-cursor");
+for (const [name, at] of [["motion-hero-open", 1.6], ["motion-mission", 3.6]]) {
+  await x.evaluate((v) => scrollTo(0, innerHeight * v), at);
+  await x.waitForTimeout(1800);
+  await shot(x, name);
+}
+for (const id of ["features", "workflow"]) {
+  await x.evaluate((v) => scrollTo(0, document.getElementById(v).getBoundingClientRect().top + scrollY + 250), id);
+  await x.waitForTimeout(1800);
+  await shot(x, `motion-${id}`);
+}
+await x.evaluate(() => scrollTo(0, document.body.scrollHeight));
+await x.waitForTimeout(3500);
+const word = await x.locator("footer canvas").boundingBox();
+await x.mouse.move(word.x + 400, word.y + 120, { steps: 8 });
+await x.mouse.move(word.x + 520, word.y + 150, { steps: 15 });
+await x.waitForTimeout(350);
+await shot(x, "motion-footer-cursor");
+await x.goto(`${base}/nope`);
+await x.waitForTimeout(3000);
+await shot(x, "not-found");
+await gpu.close();
 
 const t = await open("/", 820, 1180);
 await shot(t, "home-tablet", { fullPage: true });

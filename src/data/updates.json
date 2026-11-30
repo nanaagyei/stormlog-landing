@@ -12,8 +12,8 @@
     {
       "id": "infer-diagnostics",
       "kicker": "Inference diagnostics",
-      "title": "Diagnose and compare inference run performance",
-      "summary": "New infer diagnose and infer compare commands identify slow windows in inference artifacts and compare two runs to detect regressions. Capture server metadata and verify runs are comparable before analysis.",
+      "title": "Diagnose slow windows and compare inference runs",
+      "summary": "stormlog infer diagnose explains slow windows in a recorded run, and stormlog infer compare judges a candidate against a baseline over repeated runs. Server metadata is captured so runs can be checked for comparability first.",
       "highlights": [
         "Run infer diagnose to explain slow windows with incident evidence",
         "Compare two inference arms with infer compare for A/B testing",
@@ -21,16 +21,16 @@
         "Score qualification against injected ground truth for fault injection",
         "Run inference experiment plans on fresh verified servers"
       ],
-      "command": "stormlog infer diagnose --root ./watch --artifact artifact.msgpack",
+      "command": "stormlog infer diagnose run.jsonl",
       "codeLabel": "bash",
-      "code": "# Diagnose slow windows in an inference artifact\nstormlog infer diagnose --root ./watch --artifact run1.msgpack\n\n# Compare two inference runs to detect regressions\nstormlog infer compare --root ./compare --artifact-a run1.msgpack --artifact-b run2.msgpack",
+      "code": "# Explain slow windows in a recorded run\nstormlog infer diagnose run.jsonl\n\n# Gate a candidate against a baseline\nstormlog infer compare --baseline base-*.jsonl --candidate cand-*.jsonl --gate 'client.e2e.p95=non-inferiority:0.05'",
       "href": "#whats-new"
     },
     {
       "id": "telemetry-export",
       "kicker": "Telemetry export",
-      "title": "Export metrics and traces to observability backends",
-      "summary": "Stormlog now exports Prometheus metrics during inference profiling and sends spans to OpenTelemetry collectors or files. Monitor inference server health and correlate profile data with external observability platforms.",
+      "title": "Export Prometheus metrics and OTLP spans",
+      "summary": "Profiles can expose Prometheus metrics while they run, and send request spans to an OpenTelemetry collector or a file.",
       "highlights": [
         "Export Prometheus metrics while inference profiles run",
         "Send spans to OpenTelemetry collector or file for trace analysis",
@@ -40,39 +40,38 @@
       ],
       "command": "pip install --upgrade \"stormlog>=0.4.3\"",
       "codeLabel": "bash",
-      "code": "# Profile inference with Prometheus metrics export\nstormlog infer watch --root ./watch --base-url http://127.0.0.1:8000 --prometheus-url http://127.0.0.1:9090\n\n# Send spans to OpenTelemetry collector\nstormlog infer watch --root ./watch --base-url http://127.0.0.1:8000 --otel-endpoint http://127.0.0.1:4317",
+      "code": "# Expose Prometheus metrics while the profile runs\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl --prometheus-listen 127.0.0.1:9464\n\n# Write OTLP spans to a file\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl --otlp-file spans.jsonl",
       "href": "#whats-new",
-      "externalLink": "https://stormlog.readthedocs.io/en/latest/export.html"
+      "externalLink": "https://stormlog.readthedocs.io/en/latest/inference_export.html"
     },
     {
       "id": "mlx-support",
       "kicker": "MLX runtime",
-      "title": "Profile MLX inference with Metal acceleration",
-      "summary": "New MLX framework support adds lazy Metal runtime profiling, CLI capture, and TUI integration. Profile text and audio inference on Apple Silicon with full artifact analysis.",
+      "title": "Profile MLX on Apple Silicon",
+      "summary": "mlxmemprof captures MLX memory in another process, the terminal UI has an MLX tab, and inference profiling covers MLX-LM, oMLX and MLX-Audio servers.",
       "highlights": [
         "Lazy Metal runtime profiling and passive session tracking",
         "CLI capture and offline analysis for MLX inference",
         "Text and audio profiling with scoped server evidence",
         "TUI integration for artifact browsing and analysis"
       ],
-      "command": "stormlog infer watch --framework mlx --root ./mlx-profile",
+      "command": "mlxmemprof run --output artifacts/mlx-run -- workload.py",
       "codeLabel": "bash",
-      "code": "# Capture MLX inference profile with Metal acceleration\nstormlog infer capture --framework mlx --model meta-llama/Llama-2-7b-chat --root ./mlx-profile\n\n# Analyze captured MLX artifact\nstormlog infer analyze --artifact mlx-profile/artifact.msgpack",
+      "code": "# Capture an MLX workload, then read the bundle\nmlxmemprof run --output artifacts/mlx-run -- workload.py\nmlxmemprof analyze artifacts/mlx-run",
       "href": "#whats-new"
     },
     {
       "id": "compact-artifacts",
       "kicker": "Artifact optimization",
-      "title": "Reduce inference artifact size with compact contexts",
-      "summary": "Inference contexts are now compacted to significantly reduce artifact disk footprint while preserving diagnostic information for slow-window analysis and comparison.",
+      "title": "Smaller inference artifacts",
+      "summary": "Inference contexts are stored in a compact form, and the diagnosis and comparison commands read both forms.",
       "highlights": [
         "Compact inference contexts to reduce storage overhead",
-        "Maintain full diagnostic capability for diagnosis and compare",
-        "Measured savings documented on production audit workloads"
+        "Upstream measured about 32% smaller on its audit workload"
       ],
       "command": "pip install --upgrade \"stormlog>=0.4.3\"",
       "codeLabel": "bash",
-      "code": "# Profile inference; artifacts use compact contexts automatically\nstormlog infer watch --root ./watch --base-url http://127.0.0.1:8000\n\n# Verify artifact size reduction\nls -lh watch/artifacts/",
+      "code": "# New artifacts are compact by default\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl",
       "href": "#whats-new"
     }
   ]

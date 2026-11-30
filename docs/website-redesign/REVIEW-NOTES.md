@@ -9,9 +9,12 @@ Second pass, three runs each:
 | Page | Device | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `/` | desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 | 0 ms |
-| `/` | mobile, simulated throttling | 98 | 100 | 100 | 100 | 0.9 s | 0 | 150 to 160 ms |
+| `/` | mobile, simulated throttling | 96 to 99 | 100 | 100 | 100 | 0.9 s | 0 | 150 to 220 ms |
+| `/blogs` | mobile, simulated throttling | 100 | 100 | 100 | 100 | 0.8 s | 0 | 20 to 40 ms |
+| article | mobile, simulated throttling | 100 | 100 | 100 | 100 | 0.9 s | 0 | 70 to 80 ms |
+| `/blogs` and article | desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 | 0 ms |
 
-First pass, mobile: 90 to 93 with LCP 3.2 to 3.6 s. The largest early paint is now the headline, and the captures sit below the fold. Blog pages were not measured again.
+First pass, mobile: 90 to 93 with LCP 3.2 to 3.6 s. The largest early paint is now the headline, and the captures sit below the fold. An earlier homepage mobile run, right after the server started, scored 88 with 480 ms of blocking time. Blog desktop was measured before covers were hidden on phones, which does not change it.
 
 Homepage words, rendered text in `main`: 1,558 to 899. Headings, paragraphs and list items only: 881 to 485.
 The hero held 61 fps in GPU Chromium on an M1. Lighthouse does not measure scroll smoothness.
@@ -22,6 +25,8 @@ The hero held 61 fps in GPU Chromium on an M1. Lighthouse does not measure scrol
 - A link clicked before Lenis loaded, or during a glide to another page, landed in the wrong place.
 - SVG line drawing broke with `non-scaling-stroke`, which changes dash units.
 - Landscape phones cropped the pinned hero: pinning is off under 620 px.
+- Blog covers delayed mobile LCP to 3.3 s: hidden on phones.
+- Reading progress used `offsetTop`, which broke inside a positioned wrapper.
 - Mission words began at 0.22 opacity and failed contrast: 0.42.
 
 ## Polish pass

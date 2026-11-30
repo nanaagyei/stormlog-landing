@@ -17,6 +17,18 @@ React Bits reviewed and not used: CardNav, Stepper, AnimatedContent, AnimatedLis
 Not used: Vanta.js (last release 2022, needs three.js at over 120 KB, and its effects are stock backgrounds; the hero draws recorded data instead), Barba (conflicts with the Next.js router), MUI (a second styling system for no component needed here).
 
 Skills read and applied: Impeccable, Taste (`design-taste-frontend`), Emil (`emil-design-eng`), and the official GSAP skills at `aed9cfd3`.
+## Logos (`public/images/logos`)
+
+| Files | Source |
+| --- | --- |
+| pytorch, tensorflow, apple, amd, weightsandbiases, mlflow | simple-icons 16.39.0 (CC0). AMD cropped to its mark |
+| vllm, nvidia, omlx, openai | @lobehub/icons-static-svg 1.107.0 (MIT) |
+| opentelemetry, prometheus | cncf/artwork |
+| jax | jax-ml/jax, `images/jax_logo.svg` |
+| mlx | ml-explore/mlx, `mlx_logo_dark.png`, background removed |
+
+These licenses cover the files, not the trademarks. The marks name what Stormlog works with and do not imply endorsement. Apple, NVIDIA, AMD and OpenAI publish logo rules that can require permission; review them before launch. MLX-LM and MLX-Audio have no mark of their own and appear as text in the workflow section.
+
 Reference sites: refero, unsection, navbar.gallery, 60fps and 404s gave pattern ideas. motionsites.ai and bentogrids.com render in the browser and returned no readable content.
 
 The Magic and codebase-memory MCP servers failed to connect and were not used.

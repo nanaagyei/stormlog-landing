@@ -31,7 +31,7 @@ Markup declares an effect with a data attribute; `src/components/motion/effects.
 
 - **Hero and charts** read scroll through `useScrollProgress`. Both charts play the run as they scroll in. Once a reader moves the playhead or divider, scrolling no longer does.
 - **The stack** (`src/components/art/strata-renderer.ts`) is the product mark built from memory blocks, in WebGL2 without a 3D library. Heights follow the two recorded runs. It is art, not a chart.
-- **The word** (`bar-word.tsx`) draws the footer name and the 404. No idle loop.
+- **The word** (`bar-word.tsx`) draws the footer name, the 404, the blog heading and the release number. No idle loop.
 
 Rules: content is complete in server HTML. Anything already on screen when the chunk arrives stays still. Under reduced motion there is no Lenis, no pinning and no scrubbing, and the stack is one still frame. Without WebGL the mark is shown. Only the hero moves on its own, and it has a pause control (WCAG 2.2.2). Dimmed mission words keep 3:1. Viewports under 620 px high are not pinned. There is no native `scroll-behavior: smooth`, because `ScrollTrigger.refresh` cancels a native glide.
 

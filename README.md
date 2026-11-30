@@ -1,6 +1,6 @@
-# Stormlog — Real-time GPU Memory Profiling
+# Stormlog website
 
-> Landing page for the Stormlog open-source GPU memory profiler
+> Landing page and blog for Stormlog, an open-source memory and performance profiling toolkit for ML training and inference
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
@@ -8,19 +8,14 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?logo=tailwindcss)](https://tailwindcss.com)
 
 <p align="center">
-  <img src="public/images/tui-1.png" alt="Stormlog TUI — Live GPU memory monitoring" width="800" />
-</p>
-<p align="center">
-  <em>Stormlog TUI — Live GPU memory monitoring</em>
+  <img src="public/images/tui-monitoring-current.png" alt="Stormlog terminal UI, Monitoring tab" width="800" />
 </p>
 
 ---
 
 ## Overview
 
-This repository hosts the **landing page** for [Stormlog](https://github.com/Silas-Asamoah/stormlog), an open-source GPU memory profiler for PyTorch and TensorFlow teams.
-
-Stormlog provides real-time GPU memory visibility, leak detection, diagnostics, and exportable timelines across CLI, Python API, and Textual TUI workflows. It helps ML engineers and research teams monitor allocation, catch OOM crashes before they waste compute, and ship evidence into debugging reviews and CI pipelines.
+This repository hosts the landing page and blog for [Stormlog](https://github.com/Silas-Asamoah/stormlog). The profiler itself lives in that repository. Design and content decisions for the current site are in [`docs/website-redesign/`](docs/website-redesign/README.md).
 
 **Quick links**
 
@@ -32,30 +27,20 @@ Stormlog provides real-time GPU memory visibility, leak detection, diagnostics, 
 
 ## What's on the landing page
 
-The landing page is built as a single-page experience with these sections:
-
-- **Hero** — Headline, install CTA, and overview video
-- **Ecosystem** — Frameworks (PyTorch, TensorFlow), workflows (CLI, Python API, TUI), and exports (JSON, CSV, HTML)
-- **Problem** — Why GPU memory visibility matters
-- **Features** — Live visibility, actionable diagnostics, flexible workflows
-- **Workflow** — Instrument → Observe → Diagnose → Export → Optimize
-- **TUI showcase** — Interactive gallery of Stormlog TUI screenshots
-- **Before/After** — Workflow comparison
-- **Maintainers** — Core team with GitHub links
-- **CTAs** — Docs, GitHub, PyPI
+Sections are composed in `src/app/page.tsx`: hero, compatibility, training, before and after, inference, diagnosis, run comparison, terminal UI, workflow, quickstart, integrations, releases, open source, and a closing call to action. The blog is at `/blogs`.
 
 ---
 
 ## Tech stack
 
-| Category   | Technologies                                                                 |
-| ---------- | ---------------------------------------------------------------------------- |
-| Framework  | Next.js 16, React 19                                                         |
-| Styling    | Tailwind CSS 4, class-variance-authority, clsx, tailwind-merge                |
-| UI         | shadcn/ui, Radix UI, lucide-react                                            |
-| Motion     | GSAP (ScrollTrigger), Framer Motion                                          |
-| Themes     | next-themes                                                                   |
-| Language   | TypeScript 5                                                                 |
+| Category | Technologies |
+| -------- | ------------ |
+| Framework | Next.js 16, React 19, TypeScript 5 |
+| Styling | Tailwind CSS 4, class-variance-authority, clsx, tailwind-merge |
+| UI | Radix UI (tabs, dialog), lucide-react, one React Bits component |
+| Motion | CSS, GSAP (workflow trace only), Framer Motion (segmented control) |
+| Type | Geist Sans and Geist Mono, self-hosted |
+| Tests | Playwright, axe-core |
 
 ---
 
@@ -63,22 +48,23 @@ The landing page is built as a single-page experience with these sections:
 
 ```
 stormlog-landing/
+├── articles/          # Blog posts (markdown)
+├── docs/website-redesign/
+├── e2e/               # Playwright tests and the screenshot script
 ├── src/
-│   ├── app/           # Next.js App Router (page.tsx, layout.tsx)
-│   ├── components/    # Sections, layout, UI primitives
-│   ├── data/          # content.ts, navigation.ts
+│   ├── app/           # Next.js App Router
+│   ├── components/    # Sections, charts, layout, UI primitives
+│   ├── data/          # Navigation, captures, releases, people, screenshots
 │   ├── hooks/
 │   └── lib/
-├── public/
-│   └── images/        # TUI screenshots, overview video
-└── package.json
+└── public/images/     # Upstream product screenshots
 ```
 
 ---
 
 ## Getting started
 
-**Prerequisites:** Node.js 18 or later
+**Prerequisites:** Node.js 20.9 or later
 
 1. Clone the repository:
 
@@ -110,6 +96,7 @@ stormlog-landing/
 | `npm run start` | Start production server  |
 | `npm run lint`  | Run ESLint               |
 | `npm run typecheck` | Run TypeScript check |
+| `npm run test:e2e` | Build and run Playwright (first run: `npx playwright install`) |
 
 ---
 

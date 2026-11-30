@@ -38,7 +38,7 @@ Sections are composed in `src/app/page.tsx`: hero, compatibility, training, befo
 | Framework | Next.js 16, React 19, TypeScript 5 |
 | Styling | Tailwind CSS 4, class-variance-authority, clsx, tailwind-merge |
 | UI | Radix UI (tabs, dialog), lucide-react, one React Bits component |
-| Motion | CSS, GSAP (workflow trace only), Framer Motion (segmented control) |
+| Motion | Lenis, GSAP ScrollTrigger, WebGL2 (hero), Framer Motion (segmented control, nav) |
 | Type | Geist Sans and Geist Mono, self-hosted |
 | Tests | Playwright, axe-core |
 

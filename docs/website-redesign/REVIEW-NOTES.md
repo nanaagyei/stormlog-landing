@@ -4,14 +4,25 @@
 
 Local production build, Lighthouse, 2026-11-30, Apple M1 laptop. Not measured on a deployed preview.
 
-| Page | Device | Perf | A11y | Best pr. | SEO | LCP | CLS |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` | desktop | 100 | 100 | 100 | 100 | 0.7 to 0.8 s | 0 |
-| `/` | mobile, simulated throttling, 3 runs | 90, 93, 90 | 100 | 100 | 100 | **3.2 to 3.6 s** | 0 |
-| `/` | mobile, applied throttling, 3 runs | 98 | | | | 2.1 s | 0 |
-| `/blogs` and article | both | 100 | 100 | 100 | 100 | 0.2 to 0.9 s | 0 |
+Second pass, three runs each:
 
-The 2.5 s mobile LCP target is met under applied throttling and **missed** under Lighthouse's default simulation. First measurement was 78 and 5.4 s. Fixes: hero image preload priority, AVIF, second hero capture deferred, fonts subset, GSAP deferred.
+| Page | Device | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 | 0 ms |
+| `/` | mobile, simulated throttling | 98 | 100 | 100 | 100 | 0.9 s | 0 | 150 to 160 ms |
+
+First pass, mobile: 90 to 93 with LCP 3.2 to 3.6 s. The largest early paint is now the headline, and the captures sit below the fold. Blog pages were not measured again.
+
+Homepage words, rendered text in `main`: 1,558 to 899. Headings, paragraphs and list items only: 881 to 485.
+The hero held 61 fps in GPU Chromium on an M1. Lighthouse does not measure scroll smoothness.
+
+## Second pass findings, fixed
+
+- Focusing a header control scrolled the page, because `scroll-padding-top` covers the sticky header. This predates the pass.
+- A link clicked before Lenis loaded, or during a glide to another page, landed in the wrong place.
+- SVG line drawing broke with `non-scaling-stroke`, which changes dash units.
+- Landscape phones cropped the pinned hero: pinning is off under 620 px.
+- Mission words began at 0.22 opacity and failed contrast: 0.42.
 
 ## Polish pass
 
@@ -32,8 +43,8 @@ Findings from viewing every section at 1440, 820 and 390 px, all fixed:
 ## Deliberate choices to review
 
 - On phones the before/after panels stack instead of using a slider; a 390 px split hides most of both.
-- The hero shows the real terminal UI, including its own colors. It is louder than the page around it.
-- No section entrance animation.
+- The hero shows an illustration; the real terminal UI follows it.
+- Axe runs under reduced motion, on the settled page. Lighthouse checks contrast with motion on.
 
 ## Open items
 
@@ -42,4 +53,5 @@ Findings from viewing every section at 1440, 820 and 390 px, all fixed:
 - `.impeccable/design.json` still describes the old system.
 - The mailto link was removed; contact goes through GitHub Discussions.
 - Touch dragging is tested in Chromium only. No screen reader or physical device was used.
-- Large-screen layouts past 1440 px are tested for overflow only.
+- Large screens past 1440 px: overflow tests, plus the open hero viewed at 1920. The page is longer (12,359 to 16,481 px at 1440), mostly the pinned hero and spacing.
+- The stack on a weak or integrated GPU was not tested.

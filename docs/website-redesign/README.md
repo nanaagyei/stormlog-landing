@@ -1,4 +1,4 @@
-# Website redesign, first pass
+# Website redesign
 
 Branch `feat/stormlog-website-redesign-v2`, from `dev`. Not merged, not deployed.
 

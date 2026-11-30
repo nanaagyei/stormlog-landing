@@ -62,7 +62,7 @@ The honest competitive frame is `nvidia-smi` + `torch.cuda.memory_stats()` + PyT
 - The package version resolves from PyPI at runtime with a one-hour cache; `src/data/stormlog-version.ts` is its build-time offline fallback. The release features display the reviewed `updates.json` version. Never hardcode either version in a component.
 - The "What's New" feed is data-driven from `src/data/updates.json`, and previous summaries live in `src/data/release-history.json`. Both are validated and synced by `scripts/generate-updates.mjs` through reviewed bot PRs. Release copy must display its authored content version, which may temporarily trail the live package version.
 - Blog articles are markdown files in `articles/`, registered in `src/data/blogs.ts`.
-- Motion is CSS, plus GSAP for the user-triggered workflow trace and Framer Motion for the segmented control. The theme is dark only.
+- Motion is Lenis and GSAP ScrollTrigger, a WebGL2 hero, and Framer Motion for the segmented control and navigation; see `docs/website-redesign/DESIGN-SYSTEM.md`. The theme is dark only.
 
 **Terminology (use exactly)**
 - "Memory and performance profiling toolkit", or "profiler" for short. Not "monitor" or "dashboard". "Artifacts" for exported evidence. "TUI" (Textual TUI). "Leak detection", "anomaly signals", "thresholds". "Rank-aware" for distributed. `stormlog infer profile` for inference profiling.

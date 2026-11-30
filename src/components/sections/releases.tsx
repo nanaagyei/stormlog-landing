@@ -6,11 +6,7 @@ import { getStormlogMeta } from "@/lib/stormlog-meta";
 import { formatPublished } from "@/lib/blogs";
 
 /** Merged upstream, absent from the latest PyPI release. Reviewed by hand. */
-const UNRELEASED = {
-  title: "CUPTI profiler windows",
-  summary:
-    "stormlog infer profile --trace cupti records bounded CUDA activity with an experimental native collector. Build it from a source checkout.",
-};
+const UNRELEASED = "an experimental CUPTI collector, stormlog infer profile --trace cupti.";
 
 export async function Releases() {
   const { version } = await getStormlogMeta();
@@ -43,22 +39,38 @@ export async function Releases() {
           </p>
         </div>
         <div className="lg:col-span-9">
-          <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+          <ul>
             {PRODUCT_UPDATES.map((update) => (
-              <li key={update.id}>
-                <h3 className="text-lg font-medium tracking-[-0.01em]">{update.title}</h3>
-                <p className="mt-2 leading-relaxed text-ink-2">{update.summary}</p>
+              <li key={update.id} data-fade className="border-b border-line py-5 first:pt-0">
+                <h3 className="text-[clamp(1.375rem,1rem+1.5vw,2.25rem)] leading-tight font-medium tracking-[-0.035em]">{update.title}</h3>
               </li>
             ))}
           </ul>
-
-          <div className="mt-12 rounded-xl border border-line bg-surface p-5">
-            <p className="text-sm text-warning">On the main branch, not yet published</p>
-            <p className="mt-2 font-medium">{UNRELEASED.title}</p>
-            <p className="mt-1 leading-relaxed text-ink-2">{UNRELEASED.summary}</p>
-          </div>
+          <p className="mt-8 text-[15px] text-ink-2">
+            <span className="text-warning">On main, not yet published:</span> {UNRELEASED}
+          </p>
 
           <div className="mt-10 border-t border-line">
+            <details className="group border-b border-line">
+              <summary className="flex cursor-pointer list-none items-baseline gap-x-6 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="w-16 font-mono text-[15px]">v{WHATS_NEW_CONTENT_VERSION}</span>
+                <span className="text-[15px] text-ink-3">in detail</span>
+                <span aria-hidden="true" className="ml-auto text-sm text-ink-2 group-open:hidden">
+                  Show
+                </span>
+                <span aria-hidden="true" className="ml-auto hidden text-sm text-ink-2 group-open:inline">
+                  Hide
+                </span>
+              </summary>
+              <ul className="max-w-[68ch] space-y-3 pb-6 sm:pl-[5.5rem]">
+                {PRODUCT_UPDATES.map((update) => (
+                  <li key={update.id} className="leading-relaxed text-ink-2">
+                    <span className="text-ink">{update.title}. </span>
+                    {update.summary}
+                  </li>
+                ))}
+              </ul>
+            </details>
             {history.map((release) => (
               <details key={release.version} className="group border-b border-line">
                 <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-6 gap-y-1 py-4 hover:text-ink [&::-webkit-details-marker]:hidden">

@@ -15,8 +15,9 @@ export default function NotFound() {
 
   return (
     <StatusScreen
-      title="There is no page at this address."
-      description="It may have been renamed, or the link that brought you here is out of date."
+      art="404"
+      title="Nothing allocated here."
+      description="No page lives at this address."
       detail={path}
       actions={
         <>

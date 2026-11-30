@@ -16,7 +16,7 @@ epoch 3 loss 2.3053 val 2.3554
 allocated 402.2 MiB`}
       </pre>
       <p className="mt-auto max-w-[34ch] pt-8 leading-relaxed text-ink-2 sm:max-w-[min(34ch,calc(50%-1.25rem))]">
-        One number at the end. It does not say when memory grew, or what was running when it did.
+        A total. Not when it grew, or why.
       </p>
     </div>
   );
@@ -31,7 +31,7 @@ function After() {
       </div>
       <div className="mt-6 flex flex-col gap-2 sm:items-end sm:text-right">
         <p className="max-w-[40ch] leading-relaxed text-ink-2 sm:max-w-[min(40ch,calc(50%-1.25rem))]">
-          Flat in training, about 17 MiB more on every validation step, and none of it released.
+          Every step, and the phase that kept it.
         </p>
       </div>
     </div>
@@ -41,11 +41,8 @@ function After() {
 export function BeforeAfter() {
   return (
     <Section id="before-after" divided={false} className="pt-0 lg:pt-0">
-      <SectionHeading id="before-after" title="One leak, seen two ways.">
-        The leaking run from above. The script printed one total; Stormlog kept
-        the timeline.
-      </SectionHeading>
-      <div className="mt-10">
+      <SectionHeading id="before-after" title="Same leak. One keeps the story." />
+      <div data-fade className="mt-12">
         <Compare before={<Before />} after={<After />} beforeLabel="Print output" afterLabel="Stormlog timeline" />
       </div>
     </Section>

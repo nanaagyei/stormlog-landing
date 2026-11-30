@@ -6,7 +6,7 @@
 
 /* Roles, not swatches. See docs/website-redesign/DESIGN-SYSTEM.md. */
 @theme inline {
-  --color-canvas: #090b0c;
+  --color-canvas: #07090a;
   --color-surface: #111416;
   --color-elevated: #1a1e21;
   --color-line: #23282c;
@@ -39,7 +39,7 @@
   --dur-hover: 150ms;
   --dur-menu: 200ms;
   --dur-view: 300ms;
-  --header-h: 60px;
+  --header-h: 76px;
 }
 
 @layer base {
@@ -47,7 +47,6 @@
     border-color: var(--color-line);
   }
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 8px);
   }
   body {
@@ -90,10 +89,29 @@
 }
 
 @utility heading-section {
-  font-size: clamp(2rem, 1.45rem + 2.1vw, 2.875rem);
+  font-size: clamp(2.375rem, 1.5rem + 3.3vw, 4.25rem);
   font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  max-width: 18ch;
+}
+
+@utility display {
+  font-size: clamp(2.875rem, 1.2rem + 6.4vw, 6.75rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  max-width: 9ch;
+}
+
+/* Clips a rising word without cutting descenders. */
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding: 0.12em 0.06em 0.16em;
+  margin: -0.12em -0.06em -0.16em;
+  vertical-align: top;
 }
 
 @utility lede {
@@ -191,10 +209,85 @@ pre,
   background: var(--color-ink);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ------------------------------------------------------------------ Effects */
+
+/* Cancels scroll-padding for the sticky header: focusing it must not scroll the page. */
+header :is(a, button) {
+  scroll-margin-top: calc(-1 * var(--header-h) - 8px);
+}
+
+.hero-track {
+  height: 100svh;
+  min-height: 620px;
+}
+.hero-labels li {
+  opacity: 0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+  .hero-track {
+    height: 270svh;
   }
+}
+.hero-light {
+  background:
+    radial-gradient(60% 55% at 72% 48%, rgb(64 197 137 / 0.1), transparent 70%),
+    radial-gradient(90% 80% at 50% 120%, rgb(240 242 241 / 0.05), transparent 60%);
+}
+.section-light {
+  position: absolute;
+  inset: 0 -20%;
+  background: radial-gradient(42% 46% at 62% 46%, rgb(64 197 137 / 0.1), transparent 70%);
+  pointer-events: none;
+}
+.hero-in {
+  animation: hero-in 1s var(--ease-out) backwards;
+}
+@keyframes hero-in {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+/* Light that follows the pointer. Position comes from effects.tsx. */
+[data-spot] {
+  position: relative;
+}
+[data-spot]::before,
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+[data-spot]::before {
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0), rgb(220 240 230 / 0.07), transparent 65%);
+}
+[data-spot]::after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0), rgb(120 230 180 / 0.75), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-spot]:hover::before,
+  [data-spot]:hover::after {
+    opacity: 1;
+  }
+}
+[data-tilt] {
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 500ms var(--ease-out);
+}
+[data-magnetic] {
+  display: inline-flex;
+  translate: var(--tx, 0) var(--ty, 0);
+  transition: translate 450ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {

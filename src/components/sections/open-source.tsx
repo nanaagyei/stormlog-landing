@@ -59,8 +59,7 @@ export function OpenSource() {
       <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <SectionHeading id="open-source" title="Built in the open.">
-            Stormlog is MIT licensed. Bugs, design discussions and release work all happen on
-            GitHub.
+            MIT licensed. Everything happens on GitHub.
           </SectionHeading>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={EXTERNAL_LINKS.github} target="_blank" rel="noopener noreferrer" className={button({ variant: "secondary" })}>
@@ -71,7 +70,7 @@ export function OpenSource() {
             </a>
           </div>
           <p className="mt-6 text-ink-2">
-            Have a question or a workload we should profile?{" "}
+            A workload we should profile?{" "}
             <a href={EXTERNAL_LINKS.discussions} target="_blank" rel="noopener noreferrer" className="text-link">
               Start a discussion
             </a>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Dialog } from "radix-ui";
 import { Menu, X } from "lucide-react";
 import { button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const section = useActiveSection(SECTIONS);
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const isCurrent = (item: NavItem) =>
     item.href.startsWith("/#")
@@ -39,20 +41,31 @@ export function SiteHeader() {
       : !item.external && pathname.startsWith(item.href);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-canvas">
-      <div className="shell flex h-[59px] items-center gap-6">
+    <header className="pointer-events-none sticky top-0 z-50 pt-3 pb-2 before:absolute before:inset-x-0 before:top-0 before:h-24 before:bg-linear-to-b before:from-canvas before:from-35% before:to-transparent">
+
+      <div className="mx-auto w-full max-w-[1256px] px-3 sm:px-5">
+      <div className="pointer-events-auto relative flex h-14 items-center gap-4 overflow-hidden rounded-2xl border border-line-strong/60 bg-canvas/75 pr-2 pl-4 backdrop-blur-xl">
+        <span data-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand" />
         <Link href="/" className="press -ml-2 flex h-10 items-center gap-2.5 rounded-lg px-2 text-[17px] font-medium tracking-[-0.02em]">
           <StormlogMark className="size-[22px]" />
           Stormlog
         </Link>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex">
+          <ul className="flex" onPointerLeave={() => setHovered(null)}>
             {NAV_ITEMS.map((item) => (
-              <li key={item.label}>
+              <li key={item.label} className="relative" onPointerEnter={() => setHovered(item.label)}>
+                {hovered === item.label ? (
+                  <motion.span
+                    layoutId="nav-hover"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 480, damping: 38 }}
+                    className="absolute inset-0 rounded-lg bg-elevated"
+                  />
+                ) : null}
                 <NavLink
                   item={item}
                   current={isCurrent(item)}
-                  className="press flex h-10 items-center rounded-lg px-3 text-sm text-ink-2 hover:text-ink aria-[current]:text-ink"
+                  className="press relative flex h-10 items-center rounded-lg px-3 text-sm text-ink-2 hover:text-ink aria-[current]:text-ink"
                 />
               </li>
             ))}
@@ -99,6 +112,7 @@ export function SiteHeader() {
             </Dialog.Portal>
           </Dialog.Root>
         </div>
+      </div>
       </div>
     </header>
   );

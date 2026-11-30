@@ -8,20 +8,21 @@ import { DocLink, Section, SectionHeading } from "@/components/ui/section";
 import { TUI_VIEWS } from "@/data/shots";
 import { DOCS_BASE } from "@/data/navigation";
 
-/** No autoplay: nothing moves unless the reader picks a tab. */
+/** No autoplay: the view changes only when the reader picks a tab. */
 export function TuiShowcase() {
   return (
-    <Section id="tui">
-      <SectionHeading id="tui" title="Work through a run without leaving the terminal.">
-        The terminal UI tracks memory live, loads saved artifacts and compares ranks. It works over
-        SSH, on the machine where the job is running.
+    <Section id="tui" light>
+      <SectionHeading id="tui" title="The whole run, in your terminal.">
+        Live, over SSH, on the machine doing the work.
       </SectionHeading>
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
         <CommandLine command={'pip install "stormlog[tui,torch]"'} />
         <DocLink href={`${DOCS_BASE}/tui.html`}>Terminal UI guide</DocLink>
       </div>
 
-      <Tabs.Root defaultValue={TUI_VIEWS[0].value} className="mt-10 rounded-2xl border border-line bg-surface p-2">
+      <div data-lay className="mt-14">
+      <div data-tilt="2.5">
+      <Tabs.Root data-spot defaultValue={TUI_VIEWS[0].value} className="rounded-2xl border border-line-strong/60 bg-surface p-2 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)]">
         <Tabs.List
           aria-label="Terminal UI views"
           className="scroll-thin flex gap-1 overflow-x-auto pb-2"
@@ -61,9 +62,10 @@ export function TuiShowcase() {
           </Tabs.Content>
         ))}
       </Tabs.Root>
+      </div>
+      </div>
       <p className="mt-4 text-sm text-ink-3">
-        Captured while ResNet-18 trained on CIFAR-10 on an NVIDIA L4. The MLX tab is from an Apple
-        M1 Pro.
+        ResNet-18 on CIFAR-10, NVIDIA L4. MLX tab: Apple M1 Pro.
       </p>
     </Section>
   );

@@ -28,10 +28,10 @@ const RECORDS = [
   "infer.jsonl:1705  infer.request/replay_in512_out128_measured_476",
 ];
 const STEPS = [
-  { value: "change", title: "What changed", detail: "Compare the slow window with a reference window." },
-  { value: "rivals", title: "What else could explain it", detail: "Check competing mechanisms against the trace." },
-  { value: "test", title: "How to test it", detail: "Propose a rerun with a predicted result." },
-  { value: "records", title: "Where it came from", detail: "Point at the records behind the finding." },
+  { value: "change", title: "What changed" },
+  { value: "rivals", title: "What else could explain it" },
+  { value: "test", title: "How to test it" },
+  { value: "records", title: "Where it came from" },
 ];
 
 const SCALE = 5000;
@@ -144,14 +144,12 @@ const PANELS: Record<string, () => React.JSX.Element> = { change: Change, rivals
 
 export function Diagnosis() {
   return (
-    <Section id="diagnosis" divided={false} className="pt-0 lg:pt-4">
-      <SectionHeading id="diagnosis" title="Investigate why performance changed.">
-        <code className="font-mono text-[0.94em] text-ink">stormlog infer diagnose</code> looks for
-        slow windows and reports what the evidence supports. A finding lists the explanations it
-        could not exclude, so you know how far to trust it.
+    <Section id="diagnosis" divided={false} className="pt-0 lg:pt-0">
+      <SectionHeading id="diagnosis" title="Ask why it slowed down.">
+        Each finding shows its evidence, and what it could not rule out.
       </SectionHeading>
 
-      <Tabs.Root defaultValue="change" orientation="vertical" className="mt-12 grid gap-6 lg:grid-cols-12">
+      <Tabs.Root defaultValue="change" orientation="vertical" className="mt-14 grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="mb-4 text-[15px] leading-relaxed text-ink-2">
             <span className="font-mono text-sm text-warning">queue_saturation</span> at the
@@ -164,13 +162,12 @@ export function Diagnosis() {
                 value={step.value}
                 className="press rounded-xl px-4 py-3.5 text-left text-ink-2 hover:bg-surface data-[state=active]:bg-elevated data-[state=active]:text-ink"
               >
-                <span className="block font-medium">{step.title}</span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-ink-2">{step.detail}</span>
+                <span className="block text-lg font-medium tracking-[-0.02em]">{step.title}</span>
               </Tabs.Trigger>
             ))}
           </Tabs.List>
         </div>
-        <div className="grid min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8 lg:col-span-8">
+        <div data-spot data-fade="0.1" className="grid min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8 lg:col-span-8">
           {/* Panels share one grid cell, so switching never changes the height. */}
           {STEPS.map(({ value }) => {
             const Panel = PANELS[value];
@@ -190,8 +187,7 @@ export function Diagnosis() {
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-ink-3">
         <p className="max-w-[76ch] leading-relaxed">
-          From a recorded run: vLLM 0.30.0, Qwen3-0.6B, NVIDIA L4, 601 requests, 25 per second for
-          12 seconds. Scheduler evidence needs the vLLM execution hook.
+          vLLM 0.30.0 with the execution hook, Qwen3-0.6B, NVIDIA L4, 601 requests.
         </p>
         <ExpandImage shot={INFER_DIAGNOSE} label="Full stormlog infer diagnose output" />
       </div>

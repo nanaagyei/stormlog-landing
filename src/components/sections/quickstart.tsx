@@ -65,10 +65,8 @@ tracker.export_events("track.json", format="json")`,
 export function Quickstart() {
   return (
     <Section id="quickstart">
-      <SectionHeading id="quickstart" title="Record your first run.">
-        Stormlog needs Python 3.10 or newer. Pick the part you want to try.
-      </SectionHeading>
-      <Tabs.Root defaultValue="training" className="mt-10">
+      <SectionHeading id="quickstart" title="Record your first run." />
+      <Tabs.Root data-fade defaultValue="training" className="mt-12">
         <Tabs.List aria-label="Quickstart" className="scroll-thin flex gap-6 overflow-x-auto border-b border-line">
           {TABS.map((tab) => (
             <Tabs.Trigger
@@ -89,7 +87,7 @@ export function Quickstart() {
               className="col-start-1 row-start-1 grid min-w-0 content-start gap-4 data-[state=inactive]:invisible lg:grid-cols-12 lg:gap-6"
             >
               <div className="min-w-0 lg:col-span-5">
-                <CodeBlock label="Install" code={tab.install} />
+                <CodeBlock label="Install (Python 3.10 or newer)" code={tab.install} />
                 <p className="mt-5 max-w-[46ch] leading-relaxed text-ink-2">{tab.note}</p>
                 <p className="mt-4">
                   <DocLink href={tab.href}>{tab.link}</DocLink>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { geistMono, geistSans } from "@/lib/fonts";
+import { EffectsLoader } from "@/components/motion/effects-loader";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { StormlogVersionProvider } from "@/components/providers/stormlog-version-provider";
 import { getStormlogMeta } from "@/lib/stormlog-meta";
@@ -175,6 +176,7 @@ export default async function RootLayout({
                 Skip to content
               </a>
               {children}
+              <EffectsLoader />
             </MotionProvider>
           </StormlogVersionProvider>
         </ThemeProvider>

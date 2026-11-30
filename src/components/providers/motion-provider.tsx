@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  * regardless of the setting. `"user"` disables transform and layout animation
  * while keeping opacity, so content still fades in rather than snapping.
  *
- * GSAP (workflow section only) checks the preference through gsap.matchMedia.
+ * GSAP, Lenis and the canvases check the preference themselves.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;

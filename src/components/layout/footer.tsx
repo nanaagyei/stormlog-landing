@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarWord } from "@/components/art/bar-word";
 import { StormlogMark } from "@/components/ui/stormlog-mark";
 import { DOCS_BASE, EXTERNAL_LINKS } from "@/data/navigation";
 
@@ -36,16 +37,12 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="shell grid grid-cols-2 gap-10 py-12 sm:grid-cols-3 lg:grid-cols-12 lg:py-14">
-        <div className="col-span-2 sm:col-span-3 lg:col-span-5">
-          <p className="flex items-center gap-2.5 font-medium">
-            <StormlogMark className="size-[22px]" />
-            Stormlog
-          </p>
-          <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-3">
-            Memory and performance profiling for ML training and inference. Maintained by its
-            contributors.
+    <footer className="relative overflow-clip border-t border-line bg-canvas">
+      <div className="shell grid grid-cols-2 gap-10 pt-16 pb-10 sm:grid-cols-3 lg:grid-cols-12 lg:pt-20">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-6">
+          <StormlogMark className="size-9" />
+          <p className="mt-6 max-w-[22ch] text-2xl leading-snug font-medium tracking-[-0.03em]">
+            Memory and performance profiling for ML training and inference.
           </p>
         </div>
         {COLUMNS.map((column) => (
@@ -69,6 +66,9 @@ export function Footer() {
             </ul>
           </nav>
         ))}
+      </div>
+      <div className="shell pb-6">
+        <BarWord text="Stormlog" className="block h-[clamp(110px,25vw,330px)] w-full font-sans" />
       </div>
     </footer>
   );

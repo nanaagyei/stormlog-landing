@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { DETACHED, RETAINED } from "@/data/captures";
 import { nearestIndex, stepPath } from "./scale";
 import { cn } from "@/lib/utils";
@@ -28,12 +29,16 @@ export function memoryAt(t: number) {
 export function MemoryPlot({
   cursor,
   showDetached = true,
+  reveal = T_MAX,
   className,
 }: {
   cursor?: number;
+  /** Seconds of the run drawn so far. */
+  reveal?: number;
   showDetached?: boolean;
   className?: string;
 }) {
+  const clip = useId();
   const at = cursor === undefined ? null : retained[nearestIndex(retained, cursor)];
   return (
     <div className={cn("relative pl-11", className)}>
@@ -69,11 +74,22 @@ export function MemoryPlot({
                 fill="var(--color-elevated)"
               />
             ))}
-          <path d={`${retainedPath}V400H0Z`} fill="var(--color-brand)" opacity="0.1" />
+          <defs>
+            <clipPath id={clip}>
+              <rect x="-10" y="-20" width={x(reveal) + 10} height="440" />
+            </clipPath>
+            <linearGradient id={`${clip}-fill`} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="var(--color-brand)" stopOpacity="0.3" />
+              <stop offset="1" stopColor="var(--color-brand)" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          <g clipPath={`url(#${clip})`}>
+          <path d={`${retainedPath}V400H0Z`} fill={`url(#${clip}-fill)`} />
           {showDetached ? (
             <path d={detachedPath} fill="none" stroke="var(--color-ink-3)" strokeWidth="1.75" vectorEffect="non-scaling-stroke" />
           ) : null}
-          <path d={retainedPath} fill="none" stroke="var(--color-brand)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d={retainedPath} fill="none" stroke="var(--color-brand)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          </g>
           {at ? (
             <>
               <path d={`M${x(at[0])} 0V400`} stroke="var(--color-ink)" vectorEffect="non-scaling-stroke" opacity="0.5" />

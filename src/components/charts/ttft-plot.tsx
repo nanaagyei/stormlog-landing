@@ -12,11 +12,11 @@ const missed = dots(REQUESTS.filter((r) => r[1] > SLO_TTFT_MS).map(at));
 const TICKS = [4000, 3000, 2000, 1000, 0];
 
 /** One dot per recorded request: arrival time against time to first token. */
-export function TtftPlot({ selected }: { selected: number }) {
+export function TtftPlot({ selected, reveal = X_MAX }: { selected: number; reveal?: number }) {
   const s = at(REQUESTS[selected]);
   return (
     <div className="pl-12">
-      <div className="relative h-[280px] sm:h-[360px]">
+      <div className="relative h-[280px] sm:h-[420px]">
         {TICKS.map((v) => (
           <span
             key={v}
@@ -38,9 +38,14 @@ export function TtftPlot({ selected }: { selected: number }) {
             <path key={v} d={`M0 ${y(v)}H1000`} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />
           ))}
           <path d={`M0 ${y(SLO_TTFT_MS)}H1000`} stroke="var(--color-ink-2)" vectorEffect="non-scaling-stroke" />
-          <g strokeLinecap="round" strokeWidth="6">
+          <clipPath id="ttft-reveal">
+            <rect x="-10" y="-20" width={x(reveal) + 10} height="440" />
+          </clipPath>
+          <g strokeLinecap="round" strokeWidth="7" clipPath="url(#ttft-reveal)">
             <path d={met} stroke="var(--color-brand)" vectorEffect="non-scaling-stroke" />
             <path d={missed} stroke="var(--color-warning)" vectorEffect="non-scaling-stroke" />
+          </g>
+          <g strokeLinecap="round">
             <path d={`M${s[0]} ${s[1]}h0`} stroke="var(--color-ink)" strokeWidth="11" vectorEffect="non-scaling-stroke" />
           </g>
           <path d={`M${s[0]} ${s[1]}V400`} stroke="var(--color-ink)" opacity="0.5" vectorEffect="non-scaling-stroke" />

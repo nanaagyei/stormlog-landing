@@ -18,13 +18,11 @@ export function RunComparison() {
   const gateTone = c.gate === "Fail" ? "text-error" : c.gate === "Pass" ? "text-brand" : "text-warning";
 
   return (
-    <Section id="compare" divided={false} className="pt-0 lg:pt-4">
+    <Section id="compare" divided={false} className="pt-0 lg:pt-0">
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-5">
-          <SectionHeading id="compare" title="Compare runs before shipping a change.">
-            Run the baseline and the candidate in paired blocks. Stormlog estimates the effect
-            with an interval, checks it against a budget you set in advance, and exits with a code
-            your CI can act on.
+          <SectionHeading id="compare" title="Ship changes on proof.">
+            Paired runs, an interval, a budget, and an exit code for CI.
           </SectionHeading>
           <CodeBlock
             className="mt-8"
@@ -39,7 +37,7 @@ export function RunComparison() {
           </p>
         </div>
 
-        <figure className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:p-6 lg:col-span-7">
+        <figure data-spot data-fade="0.1" className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <RubberSegment
               aria-label="Comparison case"
@@ -128,8 +126,7 @@ export function RunComparison() {
             <code className="font-mono text-[13px]">{c.reason}</code>. {c.exit}.
           </p>
           <figcaption className="mt-auto pt-5 text-sm text-ink-3">
-            Cases from the upstream comparison contract tests. They define the gate; they are not
-            measurements of a model.
+            Contract test cases, not measurements of a model.
           </figcaption>
         </figure>
       </div>

@@ -2,25 +2,40 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import { MemoryPlot, memoryAt, T_MAX } from "@/components/charts/memory-plot";
+import { GrowthArt, RanksArt, RecorderArt, TimelineArt } from "@/components/art/glyphs";
+import { useScrollProgress } from "@/components/motion/use-scroll-progress";
 import { CodeBlock } from "@/components/ui/code";
 import { DocLink, Section, SectionHeading } from "@/components/ui/section";
 import { DOCS_BASE } from "@/data/navigation";
 
 const CAPABILITIES = [
-  ["Timelines", "Allocated, reserved and device memory, sampled per phase, across PyTorch, TensorFlow, JAX and MLX."],
-  ["Growth and gaps", "Alert thresholds plus growth, fragmentation and hidden-gap analysis where the backend exposes the counters."],
-  ["OOM flight recorder", "Keeps the events before an out-of-memory error and writes them to a bounded dump."],
-  ["Ranks", "Merges exports from a distributed run and points at the rank and phase that moved first."],
-] as const;
+  { title: "Timelines", detail: "Every phase, every backend.", Art: TimelineArt, span: "lg:col-span-7", art: "mt-auto pt-10" },
+  { title: "OOM flight recorder", detail: "The moments before the crash.", Art: RecorderArt, span: "lg:col-span-5", art: "mx-auto mt-auto w-full max-w-[300px] pt-8" },
+  { title: "Ranks", detail: "Find the one that diverged.", Art: RanksArt, span: "lg:col-span-5", art: "mt-auto pt-8" },
+  { title: "Growth and gaps", detail: "What the allocator does not show.", Art: GrowthArt, span: "lg:col-span-7", art: "mt-auto pt-10" },
+];
 
 export function Training() {
   const [t, setT] = useState(6.9);
+  const [reveal, setReveal] = useState(T_MAX);
   const plot = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLElement>(null);
+  // Scrolling plays the run until the reader takes the playhead.
+  const taken = useRef(false);
+  useScrollProgress(
+    figure,
+    (p) => {
+      setReveal(p * T_MAX);
+      if (!taken.current) setT(p * T_MAX);
+    },
+    [0.85, 0.06]
+  );
   const { retained, detached, phase } = memoryAt(t);
 
   const onPointerMove = (event: PointerEvent) => {
     const box = plot.current?.getBoundingClientRect();
     if (!box) return;
+    taken.current = true;
     const ratio = (event.clientX - box.left - 44) / (box.width - 44);
     setT(Math.min(T_MAX, Math.max(0, ratio * T_MAX)));
   };
@@ -28,13 +43,12 @@ export function Training() {
   return (
     <Section id="training">
       <span id="features" className="relative -top-4 block" aria-hidden="true" />
-      <SectionHeading id="training" title="Understand memory behavior during training.">
-        A peak number cannot tell you when memory started to climb, or which phase was running. Stormlog samples the allocator for the whole run and saves the timeline, so you
-        can look at it after the process is gone.
+      <SectionHeading id="training" title="See where memory went.">
+        A peak is one number. Stormlog keeps the whole run.
       </SectionHeading>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-12">
-        <figure className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6 lg:col-span-8">
+      <div className="mt-14 grid gap-5 lg:grid-cols-12">
+        <figure ref={figure} data-spot className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6 lg:col-span-8">
           <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
             <span className="text-ink">Allocated memory, MiB</span>
             <span className="flex flex-wrap gap-x-5 gap-y-1 text-ink-2">
@@ -55,7 +69,7 @@ export function Training() {
             aria-label="Two recorded runs. Keeping the validation loss tensor, allocated memory is flat in every training phase and climbs about 134 MiB in every validation phase, reaching 402 MiB. Keeping loss.item(), it stays near zero."
             className="mt-10"
           >
-            <MemoryPlot cursor={t} className="h-[260px] sm:h-[340px]" />
+            <MemoryPlot cursor={t} reveal={reveal} className="h-[260px] sm:h-[400px]" />
           </div>
           <div className="mt-3 pl-11">
             <input
@@ -64,7 +78,10 @@ export function Training() {
               max={T_MAX}
               step={0.1}
               value={t}
-              onChange={(event) => setT(Number(event.target.value))}
+              onChange={(event) => {
+                taken.current = true;
+                setT(Number(event.target.value));
+              }}
               aria-label="Time in the recorded run"
               aria-valuetext={`${retained[0].toFixed(1)} seconds, ${phase}, ${retained[1]} MiB allocated`}
               className="scrub"
@@ -94,29 +111,36 @@ val_losses.append(loss)
 # keeps one number
 val_losses.append(loss.item())`}
           />
-          <CodeBlock
-            label="Record and inspect"
-            code={`gpumemprof track --duration 30 \\
-  --interval 0.5 \\
-  --output track.json --format json
-gpumemprof analyze track.json`}
-          />
-          <p className="text-sm leading-relaxed text-ink-3">
-            Two recorded runs of the same small model, different in that one line. Validation ran
-            without <code className="font-mono text-[13px]">torch.no_grad()</code>. Stormlog 0.4.3,
-            PyTorch 2.15 on MPS, Apple M1.
-          </p>
+          <div data-spot className="flex flex-1 flex-col justify-between rounded-2xl border border-line bg-surface p-6">
+            <p className="text-[15px] text-ink-2">Held by one line of code</p>
+            <p className="mt-6 text-[clamp(3rem,2rem+3vw,4.75rem)] leading-none font-medium tracking-[-0.05em] tabular-nums">
+              {Math.round(retained[1])}
+              <span className="ml-2 text-xl tracking-[-0.02em] text-ink-2">MiB</span>
+            </p>
+            <p className="mt-8 text-sm leading-relaxed text-ink-3">
+              Recorded on an Apple M1, PyTorch 2.15 on MPS, without{" "}
+              <code className="font-mono text-[13px]">torch.no_grad()</code>. Not a benchmark.
+            </p>
+          </div>
         </div>
       </div>
 
-      <dl className="mt-14 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-        {CAPABILITIES.map(([term, detail]) => (
-          <div key={term} className="max-w-[34rem]">
-            <dt className="font-medium">{term}</dt>
-            <dd className="mt-1.5 leading-relaxed text-ink-2">{detail}</dd>
-          </div>
+      <ul className="mt-5 grid gap-5 lg:grid-cols-12">
+        {CAPABILITIES.map(({ title, detail, Art, span, art }, i) => (
+          <li
+            key={title}
+            data-spot
+            data-fade={(i % 2) * 0.1}
+            className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8 ${span}`}
+          >
+            <h3 className="text-xl font-medium tracking-[-0.025em]">{title}</h3>
+            <p className="mt-1 text-ink-2">{detail}</p>
+            <div className={art}>
+              <Art />
+            </div>
+          </li>
         ))}
-      </dl>
+      </ul>
       <p className="mt-10">
         <DocLink href={`${DOCS_BASE}/usage.html`}>Training usage guide</DocLink>
       </p>

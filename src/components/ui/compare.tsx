@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ChevronsLeftRight } from "lucide-react";
+import { useScrollProgress } from "@/components/motion/use-scroll-progress";
 import { cn } from "@/lib/utils";
 
 const clamp = (v: number) => Math.min(100, Math.max(0, v));
@@ -24,7 +25,22 @@ export function Compare({
 }) {
   const [position, setPosition] = useState(50);
   const [dragging, setDragging] = useState(false);
+  const [settled, setSettled] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  // The divider wipes in with the scroll until the reader moves it.
+  const taken = useRef(false);
+  useScrollProgress(
+    root,
+    (p) => {
+      if (!taken.current) setPosition(92 - 42 * p);
+    },
+    [0.8, 0.2]
+  );
+
+  const take = () => {
+    taken.current = true;
+    setSettled(true);
+  };
 
   const moveTo = (clientX: number) => {
     const box = root.current?.getBoundingClientRect();
@@ -33,6 +49,7 @@ export function Compare({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
+    take();
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);
   };
@@ -55,10 +72,11 @@ export function Compare({
     };
     if (!(event.key in next)) return;
     event.preventDefault();
+    take();
     setPosition(clamp(next[event.key]));
   };
 
-  const motion = dragging ? "" : "sm:transition-[clip-path,left] sm:duration-300 sm:ease-out";
+  const motion = dragging || !settled ? "" : "sm:transition-[clip-path,left] sm:duration-300 sm:ease-out";
 
   return (
     <div>
@@ -72,7 +90,10 @@ export function Compare({
             key={label}
             type="button"
             aria-pressed={position === target}
-            onClick={() => setPosition(Number(target))}
+            onClick={() => {
+              take();
+              setPosition(Number(target));
+            }}
             className="press h-9 rounded-md px-3 text-sm text-ink-2 hover:bg-elevated hover:text-ink aria-pressed:bg-elevated aria-pressed:text-ink"
           >
             {label}

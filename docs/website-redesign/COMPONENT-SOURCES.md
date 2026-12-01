@@ -21,13 +21,13 @@ Skills read and applied: Impeccable, Taste (`design-taste-frontend`), Emil (`emi
 
 | Files | Source |
 | --- | --- |
-| pytorch, tensorflow, apple, amd, weightsandbiases, mlflow | simple-icons 16.39.0 (CC0). AMD cropped to its mark |
-| vllm, nvidia, omlx, openai | @lobehub/icons-static-svg 1.107.0 (MIT) |
+| pytorch, tensorflow, weightsandbiases, mlflow | simple-icons 16.39.0 (CC0) |
+| vllm, omlx | @lobehub/icons-static-svg 1.107.0 (MIT) |
 | opentelemetry, prometheus | cncf/artwork |
 | jax | jax-ml/jax, `images/jax_logo.svg` |
 | mlx | ml-explore/mlx, `mlx_logo_dark.png`, background removed |
 
-These licenses cover the files, not the trademarks. The marks name what Stormlog works with and do not imply endorsement. Apple (logo needs a written license), NVIDIA (uses need written authorization) and OpenAI (logo needs permission) restrict logo use; AMD grants its logo only for products containing AMD processors. TensorFlow's third-party logo generator requires pre-approval. Check each before launch; the plain names are the fallback. MLX-LM and MLX-Audio have no mark of their own and appear as text in the workflow section.
+These licenses cover the files, not the trademarks. The marks name what Stormlog works with and do not imply endorsement. CUDA, ROCm, Apple Silicon and OpenAI-compatible are plain text, because NVIDIA, AMD, Apple and OpenAI restrict their logos. The footer carries a trademark line. Still to check before launch: TensorFlow (its third-party logo generator requires pre-approval), PyTorch, vLLM, Prometheus, OpenTelemetry, MLflow, JAX, MLX, oMLX and W&B. MLX-LM and MLX-Audio have no mark of their own and appear as text in the workflow section.
 
 Reference sites: refero, unsection, navbar.gallery, 60fps and 404s gave pattern ideas. motionsites.ai and bentogrids.com render in the browser and returned no readable content.
 

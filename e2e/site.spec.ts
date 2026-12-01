@@ -273,11 +273,35 @@ test("release dialog lists the release and copies the upgrade", async ({ page })
 
 test("every framework logo loads", async ({ page }) => {
   await page.goto("/");
-  const logos = page.locator('img[src^="/images/logos/"]');
-  await logos.first().scrollIntoViewIfNeeded();
+  const logos = page.locator('.logos ul[aria-hidden="false"] img');
   expect(await logos.count()).toBe(14);
-  await logos.evaluateAll((all: HTMLImageElement[]) => all.forEach((img) => (img.loading = "eager")));
   await expect.poll(() => logos.evaluateAll((all: HTMLImageElement[]) => all.filter((img) => !img.naturalWidth).length)).toBe(0);
+});
+
+test("logo carousel loops and can be paused", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Pause logo carousel" });
+  await toggle.scrollIntoViewIfNeeded();
+  const track = page.locator(".logos-track").first();
+  const offset = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  const start = await offset();
+  await expect.poll(offset).not.toBe(start);
+  // Half the track has to cover the viewport or the loop shows a gap.
+  expect(await track.evaluate((el) => el.scrollWidth / 2)).toBeGreaterThan(2560);
+  await toggle.click();
+  await expect(track).toHaveCSS("animation-play-state", "paused");
+});
+
+test("logo carousel is a static list under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const boxes = await page.locator('.logos ul[aria-hidden="false"] li').evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((b) => [b.left, b.right - 48]));
+  expect(boxes).toHaveLength(14);
+  for (const [left, right] of boxes) {
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(390);
+  }
 });
 
 test("background motion can be paused", async ({ page }) => {

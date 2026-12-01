@@ -131,10 +131,6 @@ function scrollEffects() {
       { rotateX: 0, scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 24%", scrub: 0.5 } }
     );
   });
-  all("[data-drift]").forEach((el) => {
-    const d = Number(el.dataset.drift);
-    gsap.fromTo(el, { xPercent: -d }, { xPercent: d, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
-  });
   all("[data-parallax]").forEach((el) => {
     const d = Number(el.dataset.parallax);
     gsap.fromTo(el, { yPercent: d }, { yPercent: -d, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });

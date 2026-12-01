@@ -22,7 +22,7 @@ When you open the homepage, your browser asks GitHub's public API for the list o
 
 ### Storage in your browser
 
-The site keeps two small values in your browser so it works better. They are not sent to us. The [Cookie Policy](/legal/cookies) lists them.
+The site keeps your consent choice in your browser. If you agree, it also keeps two small preferences. None of these values is sent to us. The [Cookie Policy](/legal/cookies) lists them.
 
 ### Messages you send
 
@@ -30,7 +30,7 @@ If you write to us on GitHub or by email, we receive what you choose to send. Po
 
 ## Why it is used
 
-Where the law asks for a legal basis, we rely on our legitimate interest in running a secure, working website, showing who contributes to the project and answering messages.
+Where the law asks for a legal basis, we rely on our legitimate interest in running a secure, working website, showing who contributes to the project and answering messages. Optional browser storage relies on your consent, which you can withdraw at any time.
 
 We do not sell personal data, use it for advertising, or build profiles of visitors.
 
@@ -44,7 +44,7 @@ Vercel and GitHub keep technical logs according to their own policies. Values in
 
 ## Your choices and rights
 
-You can clear or block browser storage, and the site will still work.
+You can change your choice under **Cookie settings** in the footer, or clear or block browser storage. The site works either way.
 
 Depending on where you live, you may have the right to ask for access to your personal data, or for it to be corrected, deleted, restricted or moved. You may also object to its use, and complain to your local data protection authority.
 

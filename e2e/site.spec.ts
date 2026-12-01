@@ -376,18 +376,55 @@ test("segmented controls show focus", async ({ page }) => {
   await expect(page.getByRole("radiogroup", { name: "Product view" }).locator(":focus")).toHaveCSS("outline-style", "solid");
 });
 
-test("the site stores only what the cookie policy lists", async ({ page, context }) => {
-  await page.goto("/legal/cookies");
-  const listed = await page.locator("article td:first-child code").allInnerTexts();
-  await page.goto("/");
-  await page.locator("#open-source").scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: /v0\.|new/i }).first().click();
-  await page.keyboard.press("Escape");
+test("consent: nothing optional is stored until accepted, and withdrawing deletes it", async ({ page, context }) => {
+  // The banner hides from automation.
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   const stored = () => page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].sort());
-  await expect.poll(stored).toEqual(listed.map((name) => name.trim()).sort());
-  await page.goto(POST);
-  expect(await stored()).toEqual(listed.map((name) => name.trim()).sort());
+  const visit = async () => {
+    const contributors = page.waitForResponse(CONTRIBUTORS).catch(() => null);
+    await page.goto("/");
+    await page.getByRole("button", { name: /v0\.|new/i }).first().click();
+    await page.keyboard.press("Escape");
+    return contributors;
+  };
+  const banner = page.getByRole("region", { name: "Cookie consent" });
+
+  await page.goto("/legal/cookies");
+  const listed = (await page.locator("article td:first-child code").allInnerTexts()).map((name) => name.trim()).sort();
+  await expect(banner).toBeVisible();
+  await visit();
+  expect(await stored()).toEqual([]);
+
+  await banner.getByRole("button", { name: "Reject" }).click();
+  await expect(banner).toBeHidden();
+  await visit();
+  expect(await stored()).toEqual(["stormlog:consent"]);
+
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Accept all" }).click();
+  await visit();
+  await expect.poll(stored).toEqual(listed);
+
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await page.getByRole("button", { name: "Reject all" }).click();
+  await expect.poll(stored).toEqual(["stormlog:consent"]);
   expect(await context.cookies()).toEqual([]);
+});
+
+test("consent banner and settings pass axe and fit a phone", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/legal/terms");
+  const axe = async () => (await new AxeBuilder({ page }).include("#cc-main").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`);
+  await expect(page.getByRole("button", { name: "Reject" })).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  expect(await axe()).toEqual([]);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Reject all" })).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await axe()).toEqual([]);
 });
 
 test("footer links every policy, and unknown policies are not found", async ({ page, request }) => {

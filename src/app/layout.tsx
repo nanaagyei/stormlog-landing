@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { geistMono, geistSans } from "@/lib/fonts";
+import { CookieConsent } from "@/components/layout/cookie-consent";
 import { EffectsLoader } from "@/components/motion/effects-loader";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { StormlogVersionProvider } from "@/components/providers/stormlog-version-provider";
 import { getStormlogMeta } from "@/lib/stormlog-meta";
+import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "./globals.css";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
@@ -156,6 +158,7 @@ export default async function RootLayout({
               </a>
               {children}
               <EffectsLoader />
+              <CookieConsent />
             </MotionProvider>
           </StormlogVersionProvider>
         </ThemeProvider>

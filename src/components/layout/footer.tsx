@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BarWord } from "@/components/art/bar-word";
 import { StormlogMark } from "@/components/ui/stormlog-mark";
+import { CookieSettings } from "@/components/layout/cookie-consent";
 import { LEGAL_PAGES } from "@/data/legal";
 import { DOCS_BASE, EXTERNAL_LINKS } from "@/data/navigation";
 
@@ -81,6 +82,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettings className="inline-flex min-h-9 items-center text-[15px] text-ink-2 transition-colors duration-150 hover:text-ink" />
+            </li>
           </ul>
         </nav>
         <p className="mb-8 max-w-[80ch] text-sm leading-relaxed text-ink-3">

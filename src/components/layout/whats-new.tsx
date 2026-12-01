@@ -8,11 +8,12 @@ import { BarWord } from "@/components/art/bar-word";
 import { CompactArt, ExportArt, SlowWindowArt } from "@/components/art/glyphs";
 import { button } from "@/components/ui/button";
 import { CommandLine } from "@/components/ui/code";
+import { OPTIONAL_STORAGE, allowsPreferences } from "@/lib/consent";
 import { EXTERNAL_LINKS } from "@/data/navigation";
 import { PRODUCT_UPDATES, WHATS_NEW_CONTENT_VERSION, WHATS_NEW_RELEASED_AT, WHATS_NEW_VERSION } from "@/data/updates";
 import { useStormlogVersion } from "@/components/providers/stormlog-version-provider";
 
-const KEY = "stormlog:whats-new";
+const KEY = OPTIONAL_STORAGE.whatsNew;
 const read = () => {
   try {
     return localStorage.getItem(KEY);
@@ -51,7 +52,7 @@ export function WhatsNew() {
   );
 
   const onOpenChange = (next: boolean) => {
-    if (next) {
+    if (next && allowsPreferences()) {
       try {
         localStorage.setItem(KEY, WHATS_NEW_VERSION);
       } catch {

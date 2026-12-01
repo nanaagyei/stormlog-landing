@@ -524,3 +524,54 @@ header :is(a, button) {
 .blog-prose pre code [style*="#c98a7d77"] {
   color: #c98a7d !important;
 }
+
+/* vanilla-cookieconsent, in the site's tokens. #cc-main outranks the library's own defaults. */
+#cc-main {
+  --cc-font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --cc-z-index: 60;
+  --cc-bg: #111416;
+  --cc-primary-color: #f0f2f1;
+  --cc-secondary-color: #a9b1b5;
+  --cc-link-color: #f0f2f1;
+  --cc-modal-border-radius: 16px;
+  --cc-btn-border-radius: 8px;
+  --cc-btn-primary-bg: #f0f2f1;
+  --cc-btn-primary-color: #0b0d0e;
+  --cc-btn-primary-border-color: #f0f2f1;
+  --cc-btn-primary-hover-bg: #fff;
+  --cc-btn-primary-hover-color: #0b0d0e;
+  --cc-btn-primary-hover-border-color: #fff;
+  --cc-btn-secondary-bg: #1a1e21;
+  --cc-btn-secondary-color: #f0f2f1;
+  --cc-btn-secondary-border-color: #353c41;
+  --cc-btn-secondary-hover-bg: #23282c;
+  --cc-btn-secondary-hover-color: #f0f2f1;
+  --cc-btn-secondary-hover-border-color: #8b9499;
+  --cc-separator-border-color: #23282c;
+  --cc-cookie-category-block-bg: #1a1e21;
+  --cc-cookie-category-block-border: #23282c;
+  --cc-cookie-category-block-hover-bg: #1a1e21;
+  --cc-cookie-category-block-hover-border: #353c41;
+  --cc-cookie-category-expanded-block-bg: #1a1e21;
+  --cc-cookie-category-expanded-block-hover-bg: #1a1e21;
+  --cc-section-category-border: #23282c;
+  --cc-toggle-on-bg: #40c589;
+  --cc-toggle-on-knob-bg: #0b0d0e;
+  --cc-toggle-enabled-icon-color: #40c589;
+  --cc-toggle-off-bg: #8b9499;
+  --cc-toggle-off-knob-bg: #0b0d0e;
+  --cc-toggle-disabled-icon-color: #8b9499;
+  --cc-toggle-readonly-bg: #353c41;
+  --cc-toggle-readonly-knob-bg: #a9b1b5;
+  --cc-toggle-readonly-knob-icon-color: #353c41;
+  --cc-overlay-bg: rgb(0 0 0 / 0.7);
+  --cc-footer-bg: #111416;
+  --cc-footer-border-color: #23282c;
+  --cc-footer-color: #a9b1b5;
+  --cc-webkit-scrollbar-bg: #1a1e21;
+  --cc-webkit-scrollbar-hover-bg: #353c41;
+}
+#cc-main .cm,
+#cc-main .pm {
+  border: 1px solid var(--color-line-strong);
+}

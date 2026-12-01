@@ -41,6 +41,10 @@ The site is provided as is and as available. To the extent the law allows, we ma
 
 To the extent the law allows, we are not liable for any indirect or consequential loss, or for loss of data, profit or business, that arises from your use of the site. Nothing in these terms excludes liability that the law does not allow us to exclude, or removes rights you have as a consumer.
 
+## Governing law
+
+These terms are governed by the laws of the State of Texas, United States. Disputes about them go to the state or federal courts in Austin, Texas. If you are a consumer, this does not take away protections or court rights that the law where you live gives you.
+
 ## Changes
 
 We may update these terms. The date at the top shows the latest version. If you keep using the site after a change, the new version applies.

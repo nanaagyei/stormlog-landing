@@ -42,11 +42,11 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     slug: "jax-and-inference-profiling",
     publishedAt: "2026-06-09",
     articleFile: "stormlog_jax_inference_update.md",
-    title: "JAX Support Lands in Stormlog — Plus a New Inference Endpoint Profiler",
+    title: "JAX Support Lands in Stormlog, Plus a New Inference Endpoint Profiler",
     description:
       "Stormlog now profiles JAX/XLA memory natively and ships a dedicated profiler for OpenAI-compatible inference endpoints. Here's what landed and how to use both.",
     category: "Release",
-    thumbnail: "/images/tui-3.png",
+    thumbnail: "/images/infer-diagnose-current.png",
     featured: true,
     relatedSlugs: ["introducing-stormlog", "getting-started"],
   },
@@ -59,7 +59,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Meet Stormlog's launch story, the workflow problem it solves, and the five-step path from live visibility to exportable debugging evidence.",
     category: "Launch",
-    thumbnail: "/images/tui-2.png",
+    thumbnail: "/images/tui-overview-current.png",
     relatedSlugs: ["getting-started", "memory-leak-walkthrough"],
   },
   {
@@ -71,7 +71,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Set up Stormlog quickly, choose between the CLI, Python API, and TUI, and understand the import paths and install options that matter first.",
     category: "Setup Guide",
-    thumbnail: "/images/tui-1.png",
+    thumbnail: "/images/tui-pytorch-current.png",
     relatedSlugs: ["introducing-stormlog", "memory-leak-walkthrough"],
   },
   {
@@ -83,7 +83,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Follow a full reproducible leak investigation from clean baseline to OOM boundary, then compare the broken and fixed runs with artifact-backed evidence.",
     category: "Walkthrough",
-    thumbnail: "/images/tui-4.png",
+    thumbnail: "/images/tui-monitoring-current.png",
     relatedSlugs: ["getting-started", "artifacts-explained"],
   },
   {
@@ -95,7 +95,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Break down event streams, diagnostic bundles, visual exports, and the practical workflow teams can use to keep memory evidence reviewable after the run ends.",
     category: "Artifacts",
-    thumbnail: "/images/tui-5.png",
+    thumbnail: "/images/tui-visualizations-current.png",
     relatedSlugs: ["memory-leak-walkthrough", "distributed-diagnostics"],
   },
   {
@@ -107,7 +107,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Explore how Stormlog embeds distributed identity, aligns cross-rank telemetry, and surfaces first-cause signals across complex training jobs.",
     category: "Distributed Diagnostics",
-    thumbnail: "/images/tui-6.png",
+    thumbnail: "/images/tui-diagnostics-current.png",
     relatedSlugs: ["artifacts-explained", "memory-leak-walkthrough"],
   },
 ];

@@ -1,41 +1,40 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
-import { clashGrotesk, satoshi, jetbrainsMono } from "@/lib/fonts";
+import { geistMono, geistSans } from "@/lib/fonts";
+import { CookieConsent } from "@/components/layout/cookie-consent";
+import { EffectsLoader } from "@/components/motion/effects-loader";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { StormlogVersionProvider } from "@/components/providers/stormlog-version-provider";
 import { getStormlogMeta } from "@/lib/stormlog-meta";
+import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "./globals.css";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://stormlog.dev";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
+
+const DESCRIPTION =
+  "An open-source memory and performance profiling toolkit for ML training and inference. Track allocator behavior in PyTorch, TensorFlow, JAX and MLX, and measure, compare and diagnose OpenAI-compatible inference servers.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "Stormlog — Real-time GPU Memory Profiling for PyTorch & TensorFlow",
+    default: "Stormlog: memory and performance profiling for ML training and inference",
     template: "%s | Stormlog",
   },
-  description:
-    "Open-source GPU memory profiler for PyTorch and TensorFlow. Real-time allocation monitoring, leak detection, OOM prevention, exportable diagnostics, and an interactive TUI — all from a single pip install.",
+  description: DESCRIPTION,
   keywords: [
+    "ML profiling",
+    "inference profiling",
+    "LLM inference benchmark",
+    "TTFT",
+    "SLO goodput",
+    "vLLM",
     "GPU memory profiler",
-    "PyTorch profiler",
-    "TensorFlow profiler",
-    "CUDA memory",
-    "memory monitoring",
-    "leak detection",
-    "OOM prevention",
-    "out of memory",
-    "machine learning",
-    "deep learning",
-    "MLOps",
-    "GPU profiling",
-    "memory profiling",
-    "Textual TUI",
-    "GPU diagnostics",
-    "training debugging",
-    "memory allocation",
-    "nvidia-smi alternative",
-    "pip install stormlog",
+    "PyTorch memory",
+    "JAX memory",
+    "TensorFlow memory",
+    "MLX",
+    "CUDA out of memory",
+    "terminal UI",
   ],
   authors: [
     { name: "Stormlog", url: "https://github.com/Silas-Asamoah/stormlog" },
@@ -64,40 +63,10 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: baseUrl,
     siteName: "Stormlog",
-    title: "Stormlog — Real-time GPU Memory Profiling",
-    description:
-      "See GPU memory before it breaks your training. Open-source profiler with real-time monitoring, leak detection, and exportable diagnostics for PyTorch and TensorFlow.",
-    images: [
-      {
-        url: "/new-meta.png",
-        width: 3840,
-        height: 2080,
-        alt: "Stormlog — Real-time GPU memory profiling dashboard showing CLI, TUI, and diagnostics interface",
-        type: "image/png",
-      },
-    ],
+    title: "Profile ML training and inference with Stormlog",
+    description: DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Stormlog — Real-time GPU Memory Profiling",
-    description:
-      "See GPU memory before it breaks your training. Open-source profiler for PyTorch & TensorFlow with real-time monitoring, leak detection, and exportable diagnostics.",
-    images: [
-      {
-        url: "/new-meta.png",
-        width: 3840,
-        height: 2080,
-        alt: "Stormlog — Real-time GPU memory profiling dashboard",
-      },
-    ],
-  },
-  icons: {
-    icon: [
-      { url: "/images/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/images/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: "/images/apple-touch-icon.png",
-  },
+  twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
   category: "technology",
   applicationName: "Stormlog",
@@ -107,10 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#060a10" },
-    { media: "(prefers-color-scheme: light)", color: "#060a10" },
-  ],
+  themeColor: "#090b0c",
   width: "device-width",
   initialScale: 1,
 };
@@ -121,8 +87,7 @@ function JsonLd({ version }: { version: string }) {
     "@type": "SoftwareApplication",
     name: "Stormlog",
     url: baseUrl,
-    description:
-      "Open-source GPU memory profiler for PyTorch and TensorFlow. Real-time allocation monitoring, leak detection, OOM prevention, and exportable diagnostics.",
+    description: DESCRIPTION,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Linux, macOS, Windows",
     offers: {
@@ -135,24 +100,22 @@ function JsonLd({ version }: { version: string }) {
       name: "Stormlog",
       url: "https://github.com/Silas-Asamoah/stormlog",
     },
-    image: `${baseUrl}/new-meta.png`,
-    screenshot: `${baseUrl}/new-meta.png`,
+    image: `${baseUrl}/opengraph-image.png`,
+    screenshot: `${baseUrl}/images/tui-diagnostics-current.png`,
     featureList: [
-      "Real-time GPU memory monitoring",
-      "Memory leak detection",
-      "OOM prevention",
-      "Exportable diagnostics",
-      "Interactive TUI",
-      "PyTorch support",
-      "TensorFlow support",
-      "JAX support",
+      "Training memory timelines for PyTorch, TensorFlow, JAX and MLX",
+      "OOM flight recorder",
       "OpenAI-compatible inference profiling",
-      "CLI interface",
-      "Python API",
+      "SLO attainment and goodput",
+      "Run comparison with gates",
+      "Inference diagnosis with evidence",
+      "Terminal UI, CLI and Python API",
+      "Prometheus and OpenTelemetry export",
     ],
     softwareVersion: version,
     softwareRequirements:
-      "Python 3.10+; optional CUDA GPU (also supports CPU and Apple Silicon MPS)",
+      "Python 3.10 or newer",
+    license: "https://opensource.org/license/mit",
     installUrl: "https://pypi.org/project/stormlog/",
   };
 
@@ -177,7 +140,7 @@ export default async function RootLayout({
         <JsonLd version={version} />
       </head>
       <body
-        className={`${clashGrotesk.variable} ${satoshi.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -189,11 +152,13 @@ export default async function RootLayout({
             <MotionProvider>
               <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-2 focus:text-deep focus:text-sm"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-on-light"
               >
                 Skip to content
               </a>
               {children}
+              <EffectsLoader />
+              <CookieConsent />
             </MotionProvider>
           </StormlogVersionProvider>
         </ThemeProvider>

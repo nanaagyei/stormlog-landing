@@ -1,156 +1,72 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { TUI_GALLERY_ITEMS } from "@/data/content";
-import { SectionWrapper } from "@/components/ui/section-wrapper";
-import { settle, stagger } from "@/lib/motion";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { cn } from "@/lib/utils";
+import { Tabs } from "radix-ui";
+import { CommandLine } from "@/components/ui/code";
+import { ExpandImage } from "@/components/ui/expandable-image";
+import { DocLink, Section, SectionHeading } from "@/components/ui/section";
+import { TUI_VIEWS } from "@/data/shots";
+import { DOCS_BASE } from "@/data/navigation";
 
-const AUTOPLAY_INTERVAL = 10_000;
-
+/** No autoplay: the view changes only when the reader picks a tab. */
 export function TuiShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const activeItem = TUI_GALLERY_ITEMS[activeIndex];
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  const startTimer = useCallback(() => {
-    clearTimer();
-    timerRef.current = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % TUI_GALLERY_ITEMS.length);
-    }, AUTOPLAY_INTERVAL);
-  }, [clearTimer]);
-
-  useEffect(() => {
-    if (paused || reducedMotion) {
-      clearTimer();
-      return;
-    }
-    startTimer();
-    return clearTimer;
-  }, [paused, reducedMotion, startTimer, clearTimer, activeIndex]);
-
-  const handleSelect = useCallback(
-    (index: number) => {
-      setActiveIndex(index);
-      if (!paused) startTimer();
-    },
-    [paused, startTimer]
-  );
-
   return (
-    <SectionWrapper id="tui">
-      <motion.div
-        variants={stagger}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-80px" }}
-      >
-        <motion.div variants={settle} className="max-w-3xl">
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
-            A terminal-native workspace that still feels like a product.
-          </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Monitoring controls, visualization exports, diagnostics, and
-            CLI-driven actions in a single interface.
-          </p>
-        </motion.div>
+    <Section id="tui" light>
+      <SectionHeading id="tui" title="The whole run, in your terminal.">
+        Live, over SSH, on the machine doing the work.
+      </SectionHeading>
+      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <CommandLine command={'pip install "stormlog[tui,torch]"'} />
+        <DocLink href={`${DOCS_BASE}/tui.html`}>Terminal UI guide</DocLink>
+      </div>
 
-        <motion.div variants={settle} className="mt-8">
-          <div className="flex flex-wrap gap-1.5">
-            {TUI_GALLERY_ITEMS.map((item, index) => (
-              <button
-                key={item.title}
-                onClick={() => handleSelect(index)}
-                className={cn(
-                  "relative rounded-md px-3 py-1.5 font-mono text-xs transition-all overflow-hidden",
-                  index === activeIndex
-                    ? "bg-emerald-muted text-emerald border border-emerald/20"
-                    : "border border-white/6 bg-surface text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {index === activeIndex && !paused && !reducedMotion && (
-                  <motion.span
-                    ref={progressRef}
-                    key={`progress-${activeIndex}`}
-                    className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-emerald/40"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: AUTOPLAY_INTERVAL / 1000, ease: "linear" }}
-                  />
-                )}
-                <span className="relative">{item.title}</span>
-              </button>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div
-          variants={settle}
-          className="mt-6"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              setPaused(false);
-            }
-          }}
+      <div data-lay className="mt-14">
+      <div data-tilt="2.5">
+      <Tabs.Root data-spot defaultValue={TUI_VIEWS[0].value} className="rounded-2xl border border-line-strong/60 bg-surface p-2 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)]">
+        <Tabs.List
+          aria-label="Terminal UI views"
+          className="scroll-thin flex gap-1 overflow-x-auto pb-2"
         >
-          <div className="overflow-hidden rounded-xl border border-white/6 bg-deep">
-            <div className="flex items-center justify-between border-b border-white/20 px-4 py-2.5">
-              <span className="font-mono text-xs uppercase tracking-wider text-emerald/70">
-                {activeItem.tag}
-              </span>
-              <span className="font-mono text-xs text-muted-dim">
-                {activeItem.title}
-              </span>
+          {TUI_VIEWS.map((view) => (
+            <Tabs.Trigger
+              key={view.value}
+              value={view.value}
+              className="press h-11 shrink-0 rounded-lg px-3.5 text-[15px] text-ink-2 hover:text-ink focus-visible:-outline-offset-2 data-[state=active]:bg-elevated data-[state=active]:text-ink"
+            >
+              {view.label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        {TUI_VIEWS.map((view) => (
+          <Tabs.Content key={view.value} value={view.value} className="view-in">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={`${view.label} screenshot`}
+              className="@container aspect-[4/3] overflow-auto rounded-lg bg-[#1e1e1e] sm:aspect-[3452/2164] sm:overflow-hidden"
+            >
+              <Image
+                src={view.shot.src}
+                alt={view.shot.alt}
+                width={view.shot.width}
+                height={view.shot.height}
+                sizes="(min-width: 1296px) 1216px, (min-width: 640px) 94vw, 720px"
+                style={{ marginTop: `calc(${view.shot.chrome / view.shot.width} * -1 * var(--w))` }}
+                className="h-auto w-[720px] max-w-none [--w:720px] sm:w-full sm:[--w:100cqw]"
+              />
             </div>
-
-            <div className="relative aspect-16/10">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeItem.image}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.25 }}
-                  className="absolute inset-0"
-                >
-                  <Image
-                    src={activeItem.image}
-                    alt={activeItem.title}
-                    fill
-                    className="object-cover object-[center_75%]"
-                    sizes="(min-width: 1280px) 1200px, (min-width: 1024px) 960px, 100vw"
-                  />
-                </motion.div>
-              </AnimatePresence>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-2 pt-2">
+              <p className="py-2 text-[15px] text-ink-2">{view.caption}</p>
+              <ExpandImage shot={view.shot} label={`${view.label} tab`} />
             </div>
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-[auto_1fr]">
-            <h3 className="font-heading text-lg font-medium text-foreground">
-              {activeItem.title}
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {activeItem.description}
-            </p>
-          </div>
-        </motion.div>
-      </motion.div>
-    </SectionWrapper>
+          </Tabs.Content>
+        ))}
+      </Tabs.Root>
+      </div>
+      </div>
+      <p className="mt-4 text-sm text-ink-3">
+        ResNet-18 on CIFAR-10, NVIDIA L4. MLX tab: Apple M1 Pro.
+      </p>
+    </Section>
   );
 }

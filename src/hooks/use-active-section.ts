@@ -14,9 +14,9 @@ export function useActiveSection(sectionIds: string[]) {
 
       const observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveSection(id);
-          }
+          setActiveSection((current) =>
+            entry.isIntersecting ? id : current === id ? "" : current
+          );
         },
         { rootMargin: "-40% 0px -40% 0px", threshold: 0 }
       );

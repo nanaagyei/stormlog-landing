@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://stormlog.dev";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -9,7 +9,7 @@ Second pass, three runs each:
 | Page | Device | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `/` | desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 | 0 ms |
-| `/` | mobile, simulated throttling | 96 to 99 | 100 | 100 | 100 | 0.9 s | 0 | 150 to 220 ms |
+| `/` | mobile, simulated throttling | 94 to 98 | 100 | 100 | 100 | 0.9 s | 0 | 150 to 280 ms |
 | `/blogs` | mobile, simulated throttling | 100 | 100 | 100 | 100 | 0.8 s | 0 | 20 to 40 ms |
 | article | mobile, simulated throttling | 100 | 100 | 100 | 100 | 0.9 s | 0 | 70 to 80 ms |
 | `/blogs` and article | desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 | 0 ms |
@@ -53,7 +53,7 @@ Findings from viewing every section at 1440, 820 and 390 px, all fixed:
 
 ## Open items
 
-- Blog articles are unchanged and still use em dashes and older positioning.
+- Blog articles still use older positioning. Em dashes were replaced; nothing else in them changed.
 - `scripts/generate-updates.mjs` can draft commands that do not exist; the previous feed had several. Review bot PRs against the CLI.
 - `.impeccable/design.json` still describes the old system.
 - The mailto link was removed; contact goes through GitHub Discussions.

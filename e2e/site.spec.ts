@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const CONTRIBUTORS = "https://api.github.com/repos/**/contributors**";
 const POST = "/blogs/memory-leak-walkthrough";
+const LEGAL = ["/legal/terms", "/legal/privacy", "/legal/cookies"];
 const person = (login: string, type = "User") => ({
   login,
   type,
@@ -21,7 +22,7 @@ const overflow = (page: Page) =>
 for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
   test(`no page overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/blogs", POST]) {
+    for (const path of ["/", "/blogs", POST, ...LEGAL]) {
       await page.goto(path);
       // Tilted frames project wider than they lay out, so wait for the effects.
       await expect(page.locator("html")).toHaveClass(/lenis/);
@@ -31,7 +32,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
   });
 }
 
-for (const path of ["/", "/blogs", POST]) {
+for (const path of ["/", "/blogs", POST, ...LEGAL]) {
   test(`no console errors or axe violations on ${path}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -348,7 +349,7 @@ test("every page has its own link preview and icons", async ({ request }) => {
   let html = "";
   const seen = new Set<string>();
   const slugs = ["getting-started", "introducing-stormlog", "jax-and-inference-profiling", "memory-leak-walkthrough", "artifacts-explained", "distributed-diagnostics"];
-  for (const path of ["/", "/blogs", ...slugs.map((slug) => `/blogs/${slug}`)]) {
+  for (const path of ["/", "/blogs", ...slugs.map((slug) => `/blogs/${slug}`), ...LEGAL]) {
     html = await (await request.get(path)).text();
     const content = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
     const image = new URL(content("og:image")!);
@@ -359,7 +360,7 @@ test("every page has its own link preview and icons", async ({ request }) => {
     const body = await (await request.get(image.pathname + image.search)).body();
     expect([body.readUInt32BE(16), body.readUInt32BE(20)], path).toEqual([1200, 630]);
   }
-  expect(seen.size).toBe(8);
+  expect(seen.size).toBe(11);
   const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]*)"/g)];
   expect(icons.length).toBe(3);
   for (const [, href] of icons) expect((await request.get(href)).ok(), href).toBe(true);
@@ -373,4 +374,25 @@ test("segmented controls show focus", async ({ page }) => {
   await radio.focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radiogroup", { name: "Product view" }).locator(":focus")).toHaveCSS("outline-style", "solid");
+});
+
+test("the site stores only what the cookie policy lists", async ({ page, context }) => {
+  await page.goto("/legal/cookies");
+  const listed = await page.locator("article td:first-child code").allInnerTexts();
+  await page.goto("/");
+  await page.locator("#open-source").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /v0\.|new/i }).first().click();
+  await page.keyboard.press("Escape");
+  const stored = () => page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].sort());
+  await expect.poll(stored).toEqual(listed.map((name) => name.trim()).sort());
+  await page.goto(POST);
+  expect(await stored()).toEqual(listed.map((name) => name.trim()).sort());
+  expect(await context.cookies()).toEqual([]);
+});
+
+test("footer links every policy, and unknown policies are not found", async ({ page, request }) => {
+  await page.goto("/blogs");
+  const links = page.getByRole("navigation", { name: "Legal" }).getByRole("link");
+  expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(LEGAL);
+  expect((await request.get("/legal/nope")).status()).toBe(404);
 });

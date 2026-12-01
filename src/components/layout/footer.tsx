@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BarWord } from "@/components/art/bar-word";
 import { StormlogMark } from "@/components/ui/stormlog-mark";
+import { LEGAL_PAGES } from "@/data/legal";
 import { DOCS_BASE, EXTERNAL_LINKS } from "@/data/navigation";
 
 const COLUMNS = [
@@ -68,6 +69,20 @@ export function Footer() {
         ))}
       </div>
       <div className="shell pb-6">
+        <nav aria-label="Legal" className="mb-4">
+          <ul className="flex flex-wrap gap-x-6">
+            {LEGAL_PAGES.map(({ slug, title }) => (
+              <li key={slug}>
+                <Link
+                  href={`/legal/${slug}`}
+                  className="inline-flex min-h-9 items-center text-[15px] text-ink-2 transition-colors duration-150 hover:text-ink"
+                >
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <p className="mb-8 max-w-[80ch] text-sm leading-relaxed text-ink-3">
           Third-party names and logos are trademarks of their respective owners. Their use does not imply affiliation or
           endorsement.

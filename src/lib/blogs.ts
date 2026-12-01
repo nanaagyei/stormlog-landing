@@ -78,7 +78,7 @@ function stripLeadingTitle(markdown: string) {
   return markdown.replace(/^#\s+.+(?:\r?\n)+/, "").trimStart();
 }
 
-function extractHeadings(markdown: string): BlogHeading[] {
+export function extractHeadings(markdown: string): BlogHeading[] {
   const headings: BlogHeading[] = [];
   const slugger = new GithubSlugger();
   const lines = markdown.split(/\r?\n/);

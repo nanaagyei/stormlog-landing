@@ -1,6 +1,6 @@
 # Getting Started with Stormlog: Install, Instrument, and Run Your First Profile
 
-This guide gets you from zero to a working Stormlog session. It covers the install options, the correct import paths, and the three ways to use the tool — CLI, Python API, and TUI — with enough context to know which one to reach for first.
+This guide gets you from zero to a working Stormlog session. It covers the install options, the correct import paths, and the three ways to use the tool (CLI, Python API, and TUI) with enough context to know which one to reach for first.
 
 **Requirements**: Python 3.10+, and either PyTorch 1.8+ or TensorFlow 2.4+ depending on your framework.
 
@@ -34,7 +34,7 @@ cd stormlog
 pip install -e ".[dev,test,all]"
 ```
 
-Note that the `examples/` package — including the quickstart and capability matrix scripts — is only available in a source checkout. A plain `pip install stormlog` does not include it.
+Note that the `examples/` package, including the quickstart and capability matrix scripts, is only available in a source checkout. A plain `pip install stormlog` does not include it.
 
 ---
 
@@ -73,7 +73,7 @@ The CLI is the fastest path to verify your environment and produce a real artifa
 gpumemprof info
 ```
 
-This prints a platform summary — device type, available memory, framework version, backend status. It's useful before anything else to confirm the tool can see what it needs to see. Works on CUDA, MPS, and CPU-only machines.
+This prints a platform summary: device type, available memory, framework version, backend status. It's useful before anything else to confirm the tool can see what it needs to see. Works on CUDA, MPS, and CPU-only machines.
 
 For TensorFlow:
 
@@ -97,7 +97,7 @@ Once you have an artifact, you can analyze it without re-running the job:
 gpumemprof analyze run.json --format txt --output analysis.txt
 ```
 
-The analyzer classifies hidden-memory gap patterns — persistent device-vs-allocator drift using linear regression, transient gap spikes using z-scores, and distributed first-cause signals when multi-rank telemetry is present — then writes a summary you can attach to a bug report or share with a teammate.
+The analyzer classifies hidden-memory gap patterns (persistent device-vs-allocator drift using linear regression, transient gap spikes using z-scores, and distributed first-cause signals when multi-rank telemetry is present), then writes a summary you can attach to a bug report or share with a teammate.
 
 ### Run a diagnostic bundle
 
@@ -117,7 +117,7 @@ gpumemprof diagnose --duration 5 --interval 0.5 --output ./diag_output
 
 ## Interface 2: The Python API
 
-Use the Python API when you need profiling instrumentation inside a training loop — threshold alerts, per-step tracking, OOM flight recording, or saved artifacts tied to specific runs.
+Use the Python API when you need profiling instrumentation inside a training loop: threshold alerts, per-step tracking, OOM flight recording, or saved artifacts tied to specific runs.
 
 ### PyTorch: GPUMemoryProfiler
 
@@ -162,7 +162,7 @@ with profile_context("train_epoch"):
 
 ### PyTorch: MemoryTracker (for continuous training runs)
 
-When you need memory tracked continuously across an entire training session — not just a single function call — use `MemoryTracker`. This is the right tool for catching gradual leaks:
+When you need memory tracked continuously across an entire training session, not just a single function call, use `MemoryTracker`. This is the right tool for catching gradual leaks:
 
 ```python
 from stormlog import MemoryTracker
@@ -226,7 +226,7 @@ tfmemprof diagnose --duration 0 --output ./tf_diag
 
 ## Interface 3: The TUI
 
-The TUI is a terminal-native workspace built with Textual. It brings monitoring, diagnostics, visualizations, and CLI actions into one interface — no browser required.
+The TUI is a terminal-native workspace built with Textual. It brings monitoring, diagnostics, visualizations, and CLI actions into one interface, no browser required.
 
 Install the TUI with PyTorch support and launch it:
 
@@ -235,7 +235,7 @@ pip install "stormlog[tui,torch]"
 stormlog
 ```
 
-The TUI has seven tabs. **Overview** orients you with a platform summary, keyboard shortcuts, and navigation into every other section. **PyTorch** and **TensorFlow** tabs give you framework-specific profiling controls directly inside the interface. **Monitoring** is for live tracking — start and stop sessions, set warning and critical thresholds, and export event streams to `./exports` as CSV or JSON. **Visualizations** generates timeline plots and HTML artifacts from the current session or a loaded artifact. **Diagnostics** is where you load saved artifacts for post-hoc inspection, including distributed multi-rank views. **CLI & Actions** exposes the same CLI commands from inside the TUI so you can run `gpumemprof diagnose` or `gpumemprof analyze` without switching back to the terminal.
+The TUI has seven tabs. **Overview** orients you with a platform summary, keyboard shortcuts, and navigation into every other section. **PyTorch** and **TensorFlow** tabs give you framework-specific profiling controls directly inside the interface. **Monitoring** is for live tracking: start and stop sessions, set warning and critical thresholds, and export event streams to `./exports` as CSV or JSON. **Visualizations** generates timeline plots and HTML artifacts from the current session or a loaded artifact. **Diagnostics** is where you load saved artifacts for post-hoc inspection, including distributed multi-rank views. **CLI & Actions** exposes the same CLI commands from inside the TUI so you can run `gpumemprof diagnose` or `gpumemprof analyze` without switching back to the terminal.
 
 The keyboard shortcut to navigate between tabs is `Tab` / `Shift+Tab`. Full keyboard guidance is on the Overview tab when you launch.
 
@@ -267,10 +267,10 @@ If you want to verify your environment quickly or produce a diagnostic artifact 
 
 If you're instrumenting a specific training loop and need threshold alerts, per-run telemetry, or OOM flight recording, use `MemoryTracker` from the Python API. It adds around ten lines to your existing training code.
 
-If you prefer an interactive workspace — especially for loading and comparing saved artifacts, or for teams where multiple people need to inspect the same run — the TUI is the right surface. It reuses the exact same artifacts produced by the CLI and Python API, so there's no switching cost between interfaces.
+If you prefer an interactive workspace, especially for loading and comparing saved artifacts, or for teams where multiple people need to inspect the same run, the TUI is the right surface. It reuses the exact same artifacts produced by the CLI and Python API, so there's no switching cost between interfaces.
 
 ---
 
 ## Next Steps
 
-The [full documentation](https://stormlog.readthedocs.io/en/latest/) covers the complete API surface, architecture details, and TUI screen-by-screen guidance. The [repository](https://github.com/Silas-Asamoah/stormlog) has working examples in the `examples/` directory for both frameworks. For a concrete end-to-end walkthrough — leaky training run, Stormlog diagnosis, fix, and comparison — see the next post in this series: *Catching a Real Memory Leak on Apple Silicon*.
+The [full documentation](https://stormlog.readthedocs.io/en/latest/) covers the complete API surface, architecture details, and TUI screen-by-screen guidance. The [repository](https://github.com/Silas-Asamoah/stormlog) has working examples in the `examples/` directory for both frameworks. For a concrete end-to-end walkthrough (leaky training run, Stormlog diagnosis, fix, and comparison), see the next post in this series: *Catching a Real Memory Leak on Apple Silicon*.

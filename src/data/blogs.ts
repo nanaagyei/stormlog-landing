@@ -42,7 +42,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     slug: "jax-and-inference-profiling",
     publishedAt: "2026-06-09",
     articleFile: "stormlog_jax_inference_update.md",
-    title: "JAX Support Lands in Stormlog — Plus a New Inference Endpoint Profiler",
+    title: "JAX Support Lands in Stormlog, Plus a New Inference Endpoint Profiler",
     description:
       "Stormlog now profiles JAX/XLA memory natively and ships a dedicated profiler for OpenAI-compatible inference endpoints. Here's what landed and how to use both.",
     category: "Release",

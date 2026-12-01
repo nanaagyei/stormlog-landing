@@ -8,7 +8,7 @@ You're training a model. Epoch 9 finishes. Epoch 10 starts. Then:
 RuntimeError: CUDA out of memory while allocating 2.4 GiB
 ```
 
-You open `nvidia-smi`. It tells you the card is full. It does not tell you which tensor grew, which step caused the spike, or what changed since the last run that used to be fine. So you do what everyone does: reduce batch size, restart, and hope. If that doesn't work, you add print statements, watch numbers scroll by, and try to spot the problem before the process exits — taking all the evidence with it.
+You open `nvidia-smi`. It tells you the card is full. It does not tell you which tensor grew, which step caused the spike, or what changed since the last run that used to be fine. So you do what everyone does: reduce batch size, restart, and hope. If that doesn't work, you add print statements, watch numbers scroll by, and try to spot the problem before the process exits, taking all the evidence with it.
 
 That's the gap Stormlog is built to close.
 
@@ -16,7 +16,7 @@ That's the gap Stormlog is built to close.
 
 ## What Stormlog Is
 
-Stormlog is an open-source GPU memory profiler for PyTorch and TensorFlow. It gives you real-time visibility into allocation, peak usage, and reserved memory while your training job is running — and it saves that telemetry as durable artifacts you can inspect, compare, and share after the run ends.
+Stormlog is an open-source GPU memory profiler for PyTorch and TensorFlow. It gives you real-time visibility into allocation, peak usage, and reserved memory while your training job is running, and it saves that telemetry as durable artifacts you can inspect, compare, and share after the run ends.
 
 Three interfaces, one install:
 
@@ -36,12 +36,12 @@ pip install stormlog
 
 The standard debugging loop before Stormlog looks like this: you watch numbers move in a terminal while the process is alive, the process exits, the numbers disappear, and you're left reconstructing what happened from memory and incomplete logs. If the run was distributed, you're also trying to correlate behavior across ranks with no shared view of what each one was doing.
 
-PyTorch's built-in counters — `torch.cuda.memory_allocated()`, `torch.mps.current_allocated_memory()` — are useful but limited. They tell you the current state. They don't give you a timeline, classify drift patterns, detect anomalies, or produce anything you can hand to a teammate for follow-up investigation.
+PyTorch's built-in counters (`torch.cuda.memory_allocated()`, `torch.mps.current_allocated_memory()`) are useful but limited. They tell you the current state. They don't give you a timeline, classify drift patterns, detect anomalies, or produce anything you can hand to a teammate for follow-up investigation.
 
 Stormlog doesn't replace those counters. It builds a layer on top of them that makes the full debugging sequence tractable:
 
 1. Watch memory as it changes mid-epoch, not after the crash report lands
-2. Classify drift patterns — persistent growth vs. transient spikes — with statistical signals
+2. Classify drift patterns (persistent growth vs. transient spikes) with statistical signals
 3. Save the full telemetry as artifacts you can reload later
 4. Run diagnostics in a TUI without re-executing the training job
 5. Compare the broken run against the fixed one with the same tooling
@@ -66,7 +66,7 @@ def train_epoch(model, dataloader):
         loss.backward()
 ```
 
-For tighter control — threshold alerts, OOM flight recording, job IDs — use the `MemoryTracker` API directly:
+For tighter control (threshold alerts, OOM flight recording, job IDs), use the `MemoryTracker` API directly:
 
 ```python
 from stormlog import MemoryTracker
@@ -98,7 +98,7 @@ stormlog
 
 ### Step 3: Diagnose
 
-When something is wrong, Stormlog turns the run into evidence you can inspect after the process exits. The CLI analyzer classifies hidden-memory gap patterns — persistent device-vs-allocator drift using linear regression, transient gap spikes using z-scores, and rank-aware first-cause signals when multiple ranks are present. After saving telemetry to a file:
+When something is wrong, Stormlog turns the run into evidence you can inspect after the process exits. The CLI analyzer classifies hidden-memory gap patterns: persistent device-vs-allocator drift using linear regression, transient gap spikes using z-scores, and rank-aware first-cause signals when multiple ranks are present. After saving telemetry to a file:
 
 ```bash
 gpumemprof track --duration 60 --interval 0.5 --output run.json --format json
@@ -132,7 +132,7 @@ visualizer = MemoryVisualizer(profiler)
 visualizer.plot_memory_timeline(save_path="timeline.png")
 ```
 
-Each tracked run can produce a full artifact bundle: raw event streams in JSON and CSV, timeline data, summary statistics, alert records, and visual exports — all reloadable in the TUI and shareable with teammates.
+Each tracked run can produce a full artifact bundle: raw event streams in JSON and CSV, timeline data, summary statistics, alert records, and visual exports, all reloadable in the TUI and shareable with teammates.
 
 ### Step 5: Validate
 
@@ -160,7 +160,7 @@ self.hidden_cache.append(hidden.detach().clone())
 
 `detach()` breaks autograd history. `clone()` duplicates the tensor. Neither moves it off the device. The result: every step added to a growing list of live device allocations.
 
-The model metrics looked fine. Validation accuracy was 94.30%. But memory told a different story — peak allocated had grown from 0.075 GB on a clean baseline to 2.04 GB on the leaky run, and allocated slope had increased from 6.3 MB/s to 637.5 MB/s.
+The model metrics looked fine. Validation accuracy was 94.30%. But memory told a different story: peak allocated had grown from 0.075 GB on a clean baseline to 2.04 GB on the leaky run, and allocated slope had increased from 6.3 MB/s to 637.5 MB/s.
 
 Stormlog's tracker surfaced this as a warning mid-run. The fix replaced full device tensors with bounded scalar summaries copied to the host:
 
@@ -199,7 +199,7 @@ pip install stormlog
 
 The [documentation](https://stormlog.readthedocs.io/en/latest/) covers installation, architecture, every interface, and the TUI in detail. The [repository](https://github.com/Silas-Asamoah/stormlog) is public with issue tracking and contribution paths open. There's also a [companion tutorial repo](https://github.com/Silas-Asamoah/stormlog_tutorial) with runnable scripts that reproduce the full walkthrough above, from clean baseline to leaky run to OOM to fixed.
 
-Stormlog exists because GPU memory debugging shouldn't require reassembling the same ad hoc workflow every time a run goes sideways. If your training jobs have hit OOM crashes you couldn't explain — or you've reduced batch size as a workaround and never found the actual cause — that's the problem this tool is designed to solve.
+Stormlog exists because GPU memory debugging shouldn't require reassembling the same ad hoc workflow every time a run goes sideways. If your training jobs have hit OOM crashes you couldn't explain, or you've reduced batch size as a workaround and never found the actual cause, that's the problem this tool is designed to solve.
 
 ---
 

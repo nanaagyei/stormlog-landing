@@ -26,6 +26,7 @@ export function Hero() {
   const labels = useRef<HTMLOListElement>(null);
   const progress = useRef(0);
   const paused = useRef(false);
+  const wakeRef = useRef(() => {});
   const [isPaused, setPaused] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
 
@@ -59,11 +60,20 @@ export function Hero() {
     let clock = 0;
     let previous = 0;
     let cancelled = false;
+    let interval = 16;
+    let slowFrames = 0;
+    let held = false;
+    let activeUntil = 0;
 
     const draw = (now: number) => {
       frame = 0;
       if (!strata) return;
       if (!paused.current) clock += Math.min(50, now - previous || 0);
+      // A renderer stuck under 24 fps stops its idle motion and only follows scroll.
+      const gap = now - previous;
+      if (gap < 250) interval += (gap - interval) * 0.1;
+      slowFrames = interval > 42 ? slowFrames + 1 : 0;
+      if (slowFrames > 30) held = true;
       previous = now;
       const p = progress.current;
       const wide = innerWidth >= 1024;
@@ -81,11 +91,18 @@ export function Hero() {
           li.style.transform = `translate(${x + 18}px, ${y}px) translateY(-50%)`;
         });
       }
-      if (visible && !still) frame = requestAnimationFrame(draw);
+      if (visible && !still && ((!held && !paused.current) || now < activeUntil)) frame = requestAnimationFrame(draw);
     };
     const wake = () => {
       frame ||= requestAnimationFrame(draw);
     };
+    const act = () => {
+      activeUntil = performance.now() + 1200;
+      wake();
+    };
+    wakeRef.current = act;
+    const onLost = () => setReady(false);
+    el.addEventListener("webglcontextlost", onLost);
     const start = async () => {
       const { createStrata } = await import("@/components/art/strata-renderer");
       if (cancelled) return;
@@ -101,14 +118,20 @@ export function Hero() {
       pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
       pointer.y = 1 - ((event.clientY - box.top) / box.height) * 2;
       pointer.inside = event.pointerType !== "touch" && Math.abs(pointer.y) <= 1;
+      if (!held) act();
     };
-    const onDown = () => strata?.pulse(clock);
+    const onDown = () => {
+      strata?.pulse(clock);
+      if (!held) act();
+    };
     const onLeave = () => {
       pointer.inside = false;
       pointer.x = pointer.y = 0;
+      if (!held) act();
     };
     const section = root.current!;
     if (!still) {
+      addEventListener("scroll", act, { passive: true });
       section.addEventListener("pointermove", onMove);
       section.addEventListener("pointerleave", onLeave);
       section.addEventListener("pointerdown", onDown);
@@ -126,6 +149,8 @@ export function Hero() {
       if ("cancelIdleCallback" in window) cancelIdleCallback(idle as number);
       else clearTimeout(idle);
       cancelAnimationFrame(frame);
+      removeEventListener("scroll", act);
+      el.removeEventListener("webglcontextlost", onLost);
       seen.disconnect();
       resize.disconnect();
       section.removeEventListener("pointermove", onMove);
@@ -190,6 +215,7 @@ export function Hero() {
           onClick={() => {
             paused.current = !paused.current;
             setPaused(paused.current);
+            wakeRef.current();
           }}
           className="press absolute right-4 bottom-4 grid size-11 place-items-center rounded-lg text-ink-3 hover:bg-elevated hover:text-ink motion-reduce:hidden sm:right-6 sm:bottom-6"
         >

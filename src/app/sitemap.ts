@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LEGAL_PAGES, LEGAL_UPDATED } from "@/data/legal";
 import { getAllBlogPosts } from "@/lib/blogs";
-
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
+import { baseUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const blogPosts = getAllBlogPosts();

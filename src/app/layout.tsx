@@ -5,11 +5,10 @@ import { CookieConsent } from "@/components/layout/cookie-consent";
 import { EffectsLoader } from "@/components/motion/effects-loader";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { StormlogVersionProvider } from "@/components/providers/stormlog-version-provider";
+import { baseUrl } from "@/lib/site";
 import { getStormlogMeta } from "@/lib/stormlog-meta";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "./globals.css";
-
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
 
 const DESCRIPTION =
   "An open-source memory and performance profiling toolkit for ML training and inference. Track allocator behavior in PyTorch, TensorFlow, JAX and MLX, and measure, compare and diagnose OpenAI-compatible inference servers.";

@@ -276,8 +276,9 @@ test("release dialog lists the release and copies the upgrade", async ({ page })
 
 test("every framework logo loads", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("footer").getByText("trademarks of their respective owners")).toBeVisible();
   const logos = page.locator('.logos ul[aria-hidden="false"] img');
-  expect(await logos.count()).toBe(14);
+  expect(await logos.count()).toBe(10);
   await expect.poll(() => logos.evaluateAll((all: HTMLImageElement[]) => all.filter((img) => !img.naturalWidth).length)).toBe(0);
 });
 

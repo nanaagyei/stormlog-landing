@@ -3,21 +3,21 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-/** [name, logo in /images/logos, width / height]. MLX's own mark is its name, so it stands alone. */
-const ROWS: [name: string, logo: string, ratio?: number][][] = [
+/** [name, logo in /images/logos, width / height]. MLX's own mark is its name, so it stands alone. Names without a logo have owners who restrict theirs. */
+const ROWS: [name: string, logo?: string, ratio?: number][][] = [
   [
     ["PyTorch", "pytorch.svg"],
     ["TensorFlow", "tensorflow.svg"],
     ["JAX", "jax.svg", 1.73],
     ["MLX", "mlx.webp", 2.95],
-    ["CUDA", "nvidia.svg"],
-    ["ROCm", "amd.svg", 4],
-    ["Apple Silicon", "apple.svg"],
+    ["CUDA"],
+    ["ROCm"],
+    ["Apple Silicon"],
   ],
   [
     ["vLLM", "vllm.svg"],
     ["oMLX", "omlx.svg"],
-    ["OpenAI-compatible", "openai.svg"],
+    ["OpenAI-compatible"],
     ["Prometheus", "prometheus.svg"],
     ["OpenTelemetry", "opentelemetry.svg"],
     ["W&B", "weightsandbiases.svg"],
@@ -45,15 +45,15 @@ export function LogoCarousel() {
                   <li key={name} className="flex items-center gap-[0.35em] pr-12 lg:pr-20">
                     {/* Small static files: the image optimizer has nothing to add. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    {logo ? <img
                       src={`/images/logos/${logo}`}
                       alt={name === "MLX" ? "MLX" : ""}
                       fetchPriority="low"
                       decoding="async"
                       width={Math.round(48 * ratio)}
                       height={48}
-                      className={`w-auto ${ratio > 3 ? "h-[0.42em]" : ratio > 2 ? "h-[0.72em]" : "h-[0.86em]"}`}
-                    />
+                      className={`w-auto ${ratio > 2 ? "h-[0.72em]" : "h-[0.86em]"}`}
+                    /> : null}
                     {name === "MLX" ? null : name}
                   </li>
                 ))}

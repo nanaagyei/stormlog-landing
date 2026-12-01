@@ -68,6 +68,10 @@ export function Footer() {
         ))}
       </div>
       <div className="shell pb-6">
+        <p className="mb-8 max-w-[80ch] text-sm leading-relaxed text-ink-3">
+          Third-party names and logos are trademarks of their respective owners. Their use does not imply affiliation or
+          endorsement.
+        </p>
         <BarWord text="Stormlog" className="block h-[clamp(110px,25vw,330px)] w-full font-sans" />
       </div>
     </footer>

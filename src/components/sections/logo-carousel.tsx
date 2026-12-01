@@ -25,8 +25,8 @@ const ROWS: [name: string, logo: string, ratio?: number][][] = [
   ],
 ];
 
-// Half the track must outrun the widest screen, so each half holds two copies.
-const COPIES = [0, 1, 2, 3];
+// The second copy only fills the seam. Each is at least a screen wide, so a logo is not shown twice at once.
+const COPIES = [0, 1];
 
 export function LogoCarousel() {
   const [paused, setPaused] = useState(false);
@@ -39,7 +39,7 @@ export function LogoCarousel() {
               <ul
                 key={copy}
                 aria-hidden={copy > 0}
-                className="flex shrink-0 items-center text-[clamp(1.75rem,1rem+2.4vw,3.25rem)] leading-tight font-medium tracking-[-0.04em] whitespace-nowrap"
+                className="logos-row flex shrink-0 items-center justify-around text-[clamp(1.75rem,1rem+2.4vw,3.25rem)] leading-tight font-medium tracking-[-0.04em] whitespace-nowrap"
               >
                 {row.map(([name, logo, ratio = 1]) => (
                   <li key={name} className="flex items-center gap-[0.35em] pr-12 lg:pr-20">

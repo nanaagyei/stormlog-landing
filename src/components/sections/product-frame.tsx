@@ -32,7 +32,7 @@ export function ProductFrame() {
   const warmUp = () => setWarm(true);
 
   return (
-    <section aria-label="Stormlog in the terminal" className="relative z-10 pb-24 lg:pb-36">
+    <section aria-label="Stormlog in the terminal" className="relative z-10 overflow-x-clip pb-24 lg:pb-36">
       <div className="shell">
         <div data-lay>
         <div data-tilt="3">

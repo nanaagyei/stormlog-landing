@@ -23,6 +23,9 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/blogs", POST]) {
       await page.goto(path);
+      // Tilted frames project wider than they lay out, so wait for the effects.
+      await expect(page.locator("html")).toHaveClass(/lenis/);
+      await page.waitForTimeout(200);
       expect(await overflow(page), path).toBeLessThanOrEqual(0);
     }
   });
@@ -286,8 +289,15 @@ test("logo carousel loops and can be paused", async ({ page }) => {
   const offset = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
   const start = await offset();
   await expect.poll(offset).not.toBe(start);
-  // Half the track has to cover the viewport or the loop shows a gap.
-  expect(await track.evaluate((el) => el.scrollWidth / 2)).toBeGreaterThan(2560);
+  // One copy has to cover the screen, or the loop shows a gap or a repeated logo.
+  for (const width of [390, 1440, 2560, 3840]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rows = await page.locator(".logos-row").evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().width)));
+    for (const row of rows) expect(row).toBeGreaterThanOrEqual(width);
+  }
+  // Both copies sit on one line.
+  const tops = await track.locator(".logos-row").evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
   await toggle.click();
   await expect(track).toHaveCSS("animation-play-state", "paused");
 });

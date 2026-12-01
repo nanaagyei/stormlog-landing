@@ -260,6 +260,9 @@ header :is(a, button) {
   width: max-content;
   animation: logos 80s linear infinite;
 }
+.logos-row {
+  min-width: 100vw;
+}
 .logos-track[data-reverse="true"] {
   animation-direction: reverse;
 }
@@ -288,6 +291,8 @@ header :is(a, button) {
     animation: none;
   }
   .logos-track ul {
+    min-width: 0;
+    justify-content: flex-start;
     flex-wrap: wrap;
     flex-shrink: 1;
     row-gap: 16px;

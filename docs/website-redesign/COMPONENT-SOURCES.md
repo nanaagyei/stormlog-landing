@@ -33,6 +33,8 @@ Reference sites: refero, unsection, navbar.gallery, 60fps and 404s gave pattern 
 
 The Magic and codebase-memory MCP servers failed to connect and were not used.
 
-## Cookie consent (not installed)
+## Cookie consent
 
-The site sets no cookies, so there is nothing to consent to yet. When something needs consent, use `vanilla-cookieconsent` 3.x (MIT, self-hosted, no account or page view limit). Before that code ships: block it until consent, offer reject as prominently as accept, add a "Cookie settings" link to the footer, and update `legal/cookies.md` and `legal/privacy.md`. `e2e/site.spec.ts` fails if the site stores anything the Cookie Policy does not list.
+`vanilla-cookieconsent` 3.3.0 (MIT, self-hosted, no account). Setup: `src/components/layout/cookie-consent.tsx`; storage rules: `src/lib/consent.ts`. The choice is kept in local storage, so the site sets no cookies. One optional category, Preferences, gates the release dot and the contributor cache. The library hides itself from automated browsers.
+
+To add analytics: add a category, load the script only after consent, raise the library's `revision` so visitors are asked again, and update `legal/cookies.md` and `legal/privacy.md`. `e2e/site.spec.ts` fails if the site stores anything the Cookie Policy does not list.

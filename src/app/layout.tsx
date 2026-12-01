@@ -7,18 +7,10 @@ import { StormlogVersionProvider } from "@/components/providers/stormlog-version
 import { getStormlogMeta } from "@/lib/stormlog-meta";
 import "./globals.css";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://stormlog.dev";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
 
 const DESCRIPTION =
   "An open-source memory and performance profiling toolkit for ML training and inference. Track allocator behavior in PyTorch, TensorFlow, JAX and MLX, and measure, compare and diagnose OpenAI-compatible inference servers.";
-
-const OG_IMAGE = {
-  url: "/og.png",
-  width: 1200,
-  height: 630,
-  alt: "Stormlog. Profile ML training and inference.",
-  type: "image/png",
-};
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -71,21 +63,8 @@ export const metadata: Metadata = {
     siteName: "Stormlog",
     title: "Profile ML training and inference with Stormlog",
     description: DESCRIPTION,
-    images: [OG_IMAGE],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Profile ML training and inference with Stormlog",
-    description: DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-  icons: {
-    icon: [
-      { url: "/images/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/images/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: "/images/apple-touch-icon.png",
-  },
+  twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
   category: "technology",
   applicationName: "Stormlog",
@@ -119,7 +98,7 @@ function JsonLd({ version }: { version: string }) {
       name: "Stormlog",
       url: "https://github.com/Silas-Asamoah/stormlog",
     },
-    image: `${baseUrl}/og.png`,
+    image: `${baseUrl}/opengraph-image.png`,
     screenshot: `${baseUrl}/images/tui-diagnostics-current.png`,
     featureList: [
       "Training memory timelines for PyTorch, TensorFlow, JAX and MLX",

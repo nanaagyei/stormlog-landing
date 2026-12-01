@@ -6,6 +6,7 @@ import { BlogMarkdown } from "@/components/blog/blog-markdown";
 import { PostTableOfContents } from "@/components/blog/post-table-of-contents";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import { formatPublished, getBlogPost, getBlogPostSlugs, getSeriesPosts, type BlogPostPreview } from "@/lib/blogs";
+import { OG_SIZE } from "@/lib/og-card";
 import { notFound } from "next/navigation";
 
 type BlogPostPageProps = {
@@ -33,16 +34,14 @@ export async function generateMetadata({
     alternates: { canonical: `/blogs/${post.slug}` },
     openGraph: {
       type: "article",
+      siteName: "Stormlog",
+      publishedTime: post.publishedAt,
+      authors: [post.author],
+      section: post.category,
       title: post.title,
       description: post.description,
       url: `/blogs/${post.slug}`,
-      images: [{ url: post.thumbnail, alt: post.title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [post.thumbnail],
+      images: [{ url: `/blogs/${post.slug}/og.png`, ...OG_SIZE, type: "image/png", alt: `${post.title}. Stormlog blog.` }],
     },
   };
 }

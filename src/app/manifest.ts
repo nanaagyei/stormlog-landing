@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/images/android-chrome-512x512.png",
+        src: "/images/maskable-512x512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

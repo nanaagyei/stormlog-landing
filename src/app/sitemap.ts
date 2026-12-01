@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllBlogPosts } from "@/lib/blogs";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://stormlog.dev";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.stormlog.dev";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const blogPosts = getAllBlogPosts();

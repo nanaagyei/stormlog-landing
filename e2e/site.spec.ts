@@ -343,3 +343,34 @@ test("unknown routes return the 404 page", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("link", { name: /home|back/i }).first()).toBeVisible();
 });
+
+test("every page has its own link preview and icons", async ({ request }) => {
+  let html = "";
+  const seen = new Set<string>();
+  const slugs = ["getting-started", "introducing-stormlog", "jax-and-inference-profiling", "memory-leak-walkthrough", "artifacts-explained", "distributed-diagnostics"];
+  for (const path of ["/", "/blogs", ...slugs.map((slug) => `/blogs/${slug}`)]) {
+    html = await (await request.get(path)).text();
+    const content = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+    const image = new URL(content("og:image")!);
+    expect(content("twitter:image")).toBe(image.href);
+    expect(content("twitter:card")).toBe("summary_large_image");
+    expect(content("twitter:title")).toBe(content("og:title"));
+    seen.add(`${content("og:title")}|${content("og:image:alt")}|${image.pathname}`);
+    const body = await (await request.get(image.pathname + image.search)).body();
+    expect([body.readUInt32BE(16), body.readUInt32BE(20)], path).toEqual([1200, 630]);
+  }
+  expect(seen.size).toBe(8);
+  const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]*)"/g)];
+  expect(icons.length).toBe(3);
+  for (const [, href] of icons) expect((await request.get(href)).ok(), href).toBe(true);
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok(), icon.src).toBe(true);
+});
+
+test("segmented controls show focus", async ({ page }) => {
+  await page.goto("/");
+  const radio = page.getByRole("radiogroup", { name: "Product view" }).getByRole("radio", { checked: true });
+  await radio.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radiogroup", { name: "Product view" }).locator(":focus")).toHaveCSS("outline-style", "solid");
+});

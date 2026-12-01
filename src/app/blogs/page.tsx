@@ -14,10 +14,11 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/blogs" },
   openGraph: {
+    type: "website",
+    siteName: "Stormlog",
     title: "Stormlog blog",
     description: DESCRIPTION,
     url: "/blogs",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Stormlog. Profile ML training and inference." }],
   },
 };
 

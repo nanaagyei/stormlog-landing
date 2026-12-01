@@ -32,3 +32,7 @@ These licenses cover the files, not the trademarks. The marks name what Stormlog
 Reference sites: refero, unsection, navbar.gallery, 60fps and 404s gave pattern ideas. motionsites.ai and bentogrids.com render in the browser and returned no readable content.
 
 The Magic and codebase-memory MCP servers failed to connect and were not used.
+
+## Cookie consent (not installed)
+
+The site sets no cookies, so there is nothing to consent to yet. When something needs consent, use `vanilla-cookieconsent` 3.x (MIT, self-hosted, no account or page view limit). Before that code ships: block it until consent, offer reject as prominently as accept, add a "Cookie settings" link to the footer, and update `legal/cookies.md` and `legal/privacy.md`. `e2e/site.spec.ts` fails if the site stores anything the Cookie Policy does not list.

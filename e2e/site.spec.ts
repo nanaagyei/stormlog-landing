@@ -433,3 +433,11 @@ test("footer links every policy, and unknown policies are not found", async ({ p
   expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(LEGAL);
   expect((await request.get("/legal/nope")).status()).toBe(404);
 });
+
+test("absolute addresses have no doubled slashes", async ({ request }) => {
+  for (const path of ["/sitemap.xml", "/robots.txt", "/", POST]) {
+    const body = await (await request.get(path)).text();
+    expect(body, path).toContain("https://www.stormlog.dev");
+    expect(body.match(/https:\/\/www\.stormlog\.dev\/\/[^"<\s]*/g) ?? [], path).toEqual([]);
+  }
+});

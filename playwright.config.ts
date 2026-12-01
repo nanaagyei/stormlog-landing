@@ -17,5 +17,7 @@ export default defineConfig({
     command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
+    // Trailing slash on purpose: production once had one, which doubled it in the sitemap.
+    env: { NEXT_PUBLIC_SITE_URL: "https://www.stormlog.dev/" },
   },
 });

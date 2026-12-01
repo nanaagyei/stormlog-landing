@@ -27,6 +27,8 @@ The hero held 61 fps in GPU Chromium on an M1. Lighthouse does not measure scrol
 - Landscape phones cropped the pinned hero: pinning is off under 620 px.
 - Blog covers delayed mobile LCP to 3.3 s: hidden on phones.
 - Reading progress used `offsetTop`, which broke inside a positioned wrapper.
+- The tilted product frame overflowed at some widths, intermittently: its section clips.
+- Dev served an old `globals.css` after restarts (Next 16.1 dev cache): the cache is off in `next.config.ts`.
 - Mission words began at 0.22 opacity and failed contrast: 0.42.
 
 ## Polish pass

@@ -27,7 +27,7 @@ Skills read and applied: Impeccable, Taste (`design-taste-frontend`), Emil (`emi
 | jax | jax-ml/jax, `images/jax_logo.svg` |
 | mlx | ml-explore/mlx, `mlx_logo_dark.png`, background removed |
 
-These licenses cover the files, not the trademarks. The marks name what Stormlog works with and do not imply endorsement. Apple, NVIDIA, AMD and OpenAI publish logo rules that can require permission; review them before launch. MLX-LM and MLX-Audio have no mark of their own and appear as text in the workflow section.
+These licenses cover the files, not the trademarks. The marks name what Stormlog works with and do not imply endorsement. Apple (logo needs a written license), NVIDIA (uses need written authorization) and OpenAI (logo needs permission) restrict logo use; AMD grants its logo only for products containing AMD processors. TensorFlow's third-party logo generator requires pre-approval. Check each before launch; the plain names are the fallback. MLX-LM and MLX-Audio have no mark of their own and appear as text in the workflow section.
 
 Reference sites: refero, unsection, navbar.gallery, 60fps and 404s gave pattern ideas. motionsites.ai and bentogrids.com render in the browser and returned no readable content.
 

@@ -6,7 +6,6 @@ Branch `feat/stormlog-website-redesign-v2`, from `dev`. Not merged, not deployed
 - [CONTENT-SOURCES.md](CONTENT-SOURCES.md): where every claim and number comes from
 - [COMPONENT-SOURCES.md](COMPONENT-SOURCES.md): libraries and licenses
 - [REVIEW-NOTES.md](REVIEW-NOTES.md): measurements, critique findings, open items
-- `screenshots/`: review captures, regenerated with `node e2e/screenshots.mjs`
 - `captures/`: scripts behind the two recorded runs
 
 ## Preview
@@ -14,7 +13,7 @@ Branch `feat/stormlog-website-redesign-v2`, from `dev`. Not merged, not deployed
 ```bash
 npm ci
 npm run build && npx next start -p 3100     # http://localhost:3100
-node e2e/screenshots.mjs                    # against port 3100
+node e2e/brand-assets.mjs                   # home link preview and icons, against port 3100
 ```
 
 ## Tests

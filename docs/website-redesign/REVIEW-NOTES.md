@@ -59,6 +59,6 @@ Findings from viewing every section at 1440, 820 and 390 px, all fixed:
 - `scripts/generate-updates.mjs` can draft commands that do not exist; the previous feed had several. Review bot PRs against the CLI.
 - `.impeccable/design.json` still describes the old system.
 - The mailto link was removed; contact goes through GitHub Discussions.
-- Touch dragging is tested in Chromium only. No screen reader or physical device was used.
+- Touch dragging is tested in Chromium only. No screen reader or physical device was used; axe, the accessibility tree, a full Tab pass, and iPhone, iPad and Pixel emulation were.
 - Large screens past 1440 px: overflow tests, plus the open hero viewed at 1920. The page is longer (12,359 to 16,481 px at 1440), mostly the pinned hero and spacing.
-- The stack on a weak or integrated GPU was not tested.
+- Weak GPU: tested with software WebGL only (worse than real hardware). Under 24 fps the hero stops its idle motion and follows scroll, where it still runs at 10 to 20 fps. A lost WebGL context shows the static mark.

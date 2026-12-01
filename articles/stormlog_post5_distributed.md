@@ -12,7 +12,7 @@ That's the problem distributed diagnostics in Stormlog is designed to solve. Thi
 
 To compare ranks, merge timelines, or attribute a spike to one process, each sample needs a stable **distributed identity**: which job it belonged to, which rank produced it, and how that rank fits in the world size. Without that, separate files from separate processes are just unrelated traces.
 
-Stormlog encodes that identity at **tracker initialization** and attaches it to every event the tracker emits. The four fields are `job_id`, `rank`, `local_rank`, and `world_size`. **Pass them explicitly** from your training script — for example using values from `torch.distributed`, your launcher (`LOCAL_RANK`, etc.), or your cluster metadata — so every export is unambiguous:
+Stormlog encodes that identity at **tracker initialization** and attaches it to every event the tracker emits. The four fields are `job_id`, `rank`, `local_rank`, and `world_size`. **Pass them explicitly** from your training script, for example using values from `torch.distributed`, your launcher (`LOCAL_RANK`, etc.), or your cluster metadata, so every export is unambiguous:
 
 ```python
 from stormlog import MemoryTracker
@@ -92,7 +92,7 @@ Each rank produces an independent artifact bundle. The analysis step loads all o
 
 ## Cross-Rank Timeline Analysis
 
-Cross-rank summaries (first-cause suspects, cluster onset, and related notes) run when the analyzer sees **more than one rank** in the combined event stream. A single `events_rank0.json` alone is only one rank — merge per-rank exports first, then analyze.
+Cross-rank summaries (first-cause suspects, cluster onset, and related notes) run when the analyzer sees **more than one rank** in the combined event stream. A single `events_rank0.json` alone is only one rank; merge per-rank exports first, then analyze.
 
 Combine events in Python and write one JSON file, or build the list in memory. Example: merge then call `gpumemprof analyze` on the combined file:
 
@@ -123,7 +123,7 @@ Top first-cause suspect: rank 2 (high)
 Evidence: timestamp_ns=1700000001900000000, lead_ns=100000000, delta=384MB
 ```
 
-What this means: rank 2 showed a qualifying spike before the cluster onset — here, 100 ms earlier. The cluster onset is derived from per-rank “first spike” times across the merged timeline; the lead time is part of the evidence for ranking suspects.
+What this means: rank 2 showed a qualifying spike before the cluster onset (here, 100 ms earlier). The cluster onset is derived from per-rank “first spike” times across the merged timeline; the lead time is part of the evidence for ranking suspects.
 
 From Python, `MemoryAnalyzer.generate_optimization_report()` is the umbrella API the CLI uses for telemetry-backed analysis: despite the historical name, the useful pieces for distributed runs are the **`cross_rank_analysis`**, **`gap_analysis`**, and **`collective_attribution`** sections (not a separate “optimizer” product).
 
@@ -151,9 +151,9 @@ The cross-rank merge aligns rank timelines by their first sample timestamp. If r
 
 The first-cause algorithm is worth understanding because it tells you not just that rank 2 spiked, but what the evidence for that conclusion looks like.
 
-For each rank, the analyzer scans the event stream for the first point where `device_used_bytes` crosses a threshold — specifically, a cumulative delta large enough to be statistically meaningful (at least 10% of the rank's observed peak, and at least 64 MB). That crossing point becomes the rank's "first spike timestamp."
+For each rank, the analyzer scans the event stream for the first point where `device_used_bytes` crosses a threshold: specifically, a cumulative delta large enough to be statistically meaningful (at least 10% of the rank's observed peak, and at least 64 MB). That crossing point becomes the rank's "first spike timestamp."
 
-Those timestamps are then compared across ranks. The cluster onset is defined as the second-earliest first-spike timestamp — the idea being that if one rank spiked earlier than everyone else, that's your likely cause; if two ranks spiked at the same aligned time, the onset was probably a collective operation that affected everyone simultaneously.
+Those timestamps are then compared across ranks. The cluster onset is defined as the second-earliest first-spike timestamp; the idea is that if one rank spiked earlier than everyone else, that's your likely cause; if two ranks spiked at the same aligned time, the onset was probably a collective operation that affected everyone simultaneously.
 
 The confidence classification is determined by three factors: how large the lead time is relative to the median sampling interval, whether any ranks have missing data (which reduces confidence), and how many ranks share the same earliest spike time. A single rank that spiked at least one sampling interval before all others, with no missing ranks, gets a `high` confidence label. Ties or sparse evidence produce `medium` or `low`.
 
@@ -165,11 +165,11 @@ The first-cause analysis looks at what `device_used_bytes` was doing across rank
 
 On CUDA and ROCm, these two numbers can diverge significantly, and that divergence is often more informative than the allocator counters alone. A large and growing gap between **device-reported usage** and **allocator-reserved** memory usually means one of three things:
 
-**Persistent drift** means the gap grows linearly over time, with a high R² on a linear regression. This signature often indicates non-allocator memory consumers accumulating in the background — custom CUDA kernels, NCCL communication buffers, or third-party libraries that allocate directly through the driver rather than through PyTorch's allocator.
+**Persistent drift** means the gap grows linearly over time, with a high R² on a linear regression. This signature often indicates non-allocator memory consumers accumulating in the background: custom CUDA kernels, NCCL communication buffers, or third-party libraries that allocate directly through the driver rather than through PyTorch's allocator.
 
 **Transient spikes** means the gap grows suddenly at specific points and may or may not recover. This is detected by z-score: gaps that are more than two standard deviations above the mean for that run. The typical cause is a cuDNN workspace allocation, an XLA compilation artifact, or a large one-off operation that temporarily bypasses the normal allocator path.
 
-**Fragmentation-like behavior** means the allocator's reserved pool is substantially larger than what it has allocated to live tensors — that is, `(reserved - allocated) / reserved` is high. This suggests the allocator is holding onto blocks it can't reuse effectively, inflating the reserved counter without serving live tensors.
+**Fragmentation-like behavior** means the allocator's reserved pool is substantially larger than what it has allocated to live tensors; that is, `(reserved - allocated) / reserved` is high. This suggests the allocator is holding onto blocks it can't reuse effectively, inflating the reserved counter without serving live tensors.
 
 Stormlog classifies all three using the same telemetry data, and each finding comes with a severity rating and specific remediation suggestions:
 
@@ -189,21 +189,21 @@ for finding in gap_findings:
         print(f"  → {step}")
 ```
 
-One important caveat: gap analysis requires `device_total_bytes` to be available in the telemetry. On CUDA and ROCm, this is populated from `torch.cuda.get_device_properties()`. On Apple Silicon MPS, the allocator and device counters stay closely coupled during live runs, which means the gap is effectively zero and the classifier doesn't produce meaningful results. Gap analysis is most useful on CUDA workloads — particularly multi-GPU training where driver-level fragmentation and collective communication buffers are common sources of hidden memory pressure.
+One important caveat: gap analysis requires `device_total_bytes` to be available in the telemetry. On CUDA and ROCm, this is populated from `torch.cuda.get_device_properties()`. On Apple Silicon MPS, the allocator and device counters stay closely coupled during live runs, which means the gap is effectively zero and the classifier doesn't produce meaningful results. Gap analysis is most useful on CUDA workloads, particularly multi-GPU training where driver-level fragmentation and collective communication buffers are common sources of hidden memory pressure.
 
 ---
 
 ## Collective Attribution: Connecting Spikes to NCCL Phases
 
-Distributed training introduces a specific class of hidden memory consumer that single-GPU profiling often misses: communication buffers used for collectives such as `all_reduce`, `all_gather`, and `reduce_scatter`. Much of that memory is **outside PyTorch's caching allocator**: it still shows up in **device-level usage**, while **allocator-reserved** may not move in the same way — the same “hidden gap” story as in the previous section.
+Distributed training introduces a specific class of hidden memory consumer that single-GPU profiling often misses: communication buffers used for collectives such as `all_reduce`, `all_gather`, and `reduce_scatter`. Much of that memory is **outside PyTorch's caching allocator**: it still shows up in **device-level usage**, while **allocator-reserved** may not move in the same way: the same “hidden gap” story as in the previous section.
 
 Stormlog's **collective attribution** step looks for gap spikes that look like a **coordinated communication phase** rather than a single-rank bug. Conceptually it:
 
-1. **Detects gap spikes** — points where the allocator-vs-device divergence jumps enough to count as an outlier for that run (robust z-score style signal).
-2. **Checks cross-rank timing** — whether a similar jump lines up across ranks within a short time window (synchrony), which is what you expect when a collective lands everywhere at once.
-3. **Uses optional context** — if your tracker events include `context` strings that mention collectives (for example NCCL-related markers), overlapping spikes with that context strengthen the attribution.
+1. **Detects gap spikes**: points where the allocator-vs-device divergence jumps enough to count as an outlier for that run (robust z-score style signal).
+2. **Checks cross-rank timing**: whether a similar jump lines up across ranks within a short time window (synchrony), which is what you expect when a collective lands everywhere at once.
+3. **Uses optional context**: if your tracker events include `context` strings that mention collectives (for example NCCL-related markers), overlapping spikes with that context strengthen the attribution.
 
-Those ingredients are combined into a **confidence score**, which is bucketed into labels such as `collective_confident`, `collective_likely`, and `collective_suspect`. Each result also carries **reason codes** for auditing (for example synchrony vs weak marker signal). The API exposes tunable sensitivity presets (`low` / `medium` / `high`) that adjust thresholds for gap size, synchrony, and outlier detection — `medium` is the default; use `low` for a stricter, narrower pass when unrelated synchronized work creates noise, or `high` when you want a broader, more sensitive pass.
+Those ingredients are combined into a **confidence score**, which is bucketed into labels such as `collective_confident`, `collective_likely`, and `collective_suspect`. Each result also carries **reason codes** for auditing (for example synchrony vs weak marker signal). The API exposes tunable sensitivity presets (`low` / `medium` / `high`) that adjust thresholds for gap size, synchrony, and outlier detection. `medium` is the default; use `low` for a stricter, narrower pass when unrelated synchronized work creates noise, or `high` when you want a broader, more sensitive pass.
 
 ```python
 from stormlog import MemoryAnalyzer
@@ -239,7 +239,7 @@ Launch the TUI and navigate to the Diagnostics tab:
 stormlog
 ```
 
-The **Load Artifacts** button accepts a comma-separated list of paths. You can point it at individual JSON or CSV files, or at entire artifact directories — it will discover and load all compatible telemetry files it finds:
+The **Load Artifacts** button accepts a comma-separated list of paths. You can point it at individual JSON or CSV files, or at entire artifact directories; it will discover and load all compatible telemetry files it finds:
 
 ```
 artifacts/events_rank0.json,artifacts/events_rank1.json,artifacts/events_rank2.json,artifacts/events_rank3.json
@@ -253,9 +253,9 @@ artifacts/rank0,artifacts/rank1,artifacts/rank2,artifacts/rank3
 
 Stormlog can also synthesize telemetry events from `telemetry_timeline.json` files produced by `gpumemprof diagnose`, which means diagnostic bundles from multiple machines can be loaded directly without requiring a full tracker export.
 
-Once loaded, the Diagnostics tab shows a rank table with per-rank metrics — samples collected, allocated delta, reserved delta, hidden gap magnitude, and whether any anomalies were detected. Selecting a rank in the table pins the timeline focus to that rank. The anomaly summary surfaces the earliest detected anomaly across all ranks and the most severe one, which together give you a starting point for investigation.
+Once loaded, the Diagnostics tab shows a rank table with per-rank metrics: samples collected, allocated delta, reserved delta, hidden gap magnitude, and whether any anomalies were detected. Selecting a rank in the table pins the timeline focus to that rank. The anomaly summary surfaces the earliest detected anomaly across all ranks and the most severe one, which together give you a starting point for investigation.
 
-The rank filter field accepts syntax such as `all`, `0,2`, or `0,4-7` for ranges — useful when you have a large-world-size run and want to focus on the subset of ranks that showed anomalies.
+The rank filter field accepts syntax such as `all`, `0,2`, or `0,4-7` for ranges, useful when you have a large-world-size run and want to focus on the subset of ranks that showed anomalies.
 
 ---
 
@@ -263,7 +263,7 @@ The rank filter field accepts syntax such as `all`, `0,2`, or `0,4-7` for ranges
 
 A practical distributed debugging workflow with Stormlog looks like this: **instrument each rank** with its own `MemoryTracker`, passing **`job_id`, `rank`, `local_rank`, and `world_size` explicitly**, run the training job, and export each rank's artifacts to a shared location (whether the job ends normally or hits OOM).
 
-If the run was healthy, archive summaries per rank. If the run failed or showed memory warnings, **merge rank exports** (or load multiple paths in the TUI) and run analysis. Start with first-cause output to see which rank led the cluster. Then drill into that rank's series for gap findings — allocator growth vs driver-level usage vs fragmentation-like reserve inflation. If timing and gap shape look like a collective, use collective attribution output alongside your own knowledge of the step (synchrony and markers are heuristics, not proof).
+If the run was healthy, archive summaries per rank. If the run failed or showed memory warnings, **merge rank exports** (or load multiple paths in the TUI) and run analysis. Start with first-cause output to see which rank led the cluster. Then drill into that rank's series for gap findings: allocator growth vs driver-level usage vs fragmentation-like reserve inflation. If timing and gap shape look like a collective, use collective attribution output alongside your own knowledge of the step (synchrony and markers are heuristics, not proof).
 
 The useful property of this workflow is that inspection and classification can happen **from saved artifacts**, without re-running the training job, as long as you captured identity correctly at collection time.
 
@@ -271,6 +271,6 @@ The useful property of this workflow is that inspection and classification can h
 
 ## What's Not Covered Here
 
-Stormlog's distributed surface continues to evolve. Cross-framework merged timelines (mixed PyTorch and TensorFlow ranks in one analysis pass) are not the primary focus of the current tooling — treat single-framework exports as the supported path unless your versions say otherwise.
+Stormlog's distributed surface continues to evolve. Cross-framework merged timelines (mixed PyTorch and TensorFlow ranks in one analysis pass) are not the primary focus of the current tooling; treat single-framework exports as the supported path unless your versions say otherwise.
 
 The [documentation](https://stormlog.readthedocs.io/en/latest/) covers installation, CLI usage, the telemetry schema, and the `MemoryAnalyzer` / `load_telemetry_events` APIs. The [repository](https://github.com/Silas-Asamoah/stormlog) contains tests and examples for gap analysis and distributed analysis on synthetic multi-rank telemetry.

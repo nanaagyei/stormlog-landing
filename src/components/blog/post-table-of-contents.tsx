@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, List } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { BlogHeading } from "@/lib/blogs";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,9 @@ export function PostTableOfContents({
   collapsible = false,
   className,
 }: PostTableOfContentsProps) {
-  const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState(headings[0]?.id ?? "");
+
+  const marker = useId();
 
   const headingIds = useMemo(() => headings.map((heading) => heading.id), [headings]);
 
@@ -50,64 +52,51 @@ export function PostTableOfContents({
 
   if (headings.length === 0) return null;
 
-  return (
-    <div
-      className={cn(
-        "rounded-xl border border-white/[0.06] bg-surface p-4 sm:p-5",
-        className
-      )}
-    >
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-dim">
-          <List className="size-3.5 text-emerald" />
-          On this page
-        </div>
-        {collapsible ? (
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            aria-expanded={open}
-            aria-controls="blog-mobile-toc"
-          >
-            {open ? "Hide" : "Show"}
-            <ChevronDown
+  const list = (
+    <nav aria-label="Table of contents">
+      <ol className="border-l border-line">
+        {headings.map((heading) => (
+          <li key={heading.id} className="relative">
+            {activeId === heading.id ? (
+              <motion.span
+                layoutId={`toc${marker}`}
+                aria-hidden="true"
+                transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                className="absolute inset-y-0 -left-px w-0.5 rounded-full bg-brand"
+              />
+            ) : null}
+            <Link
+              href={`#${heading.id}`}
+              aria-current={activeId === heading.id ? "location" : undefined}
               className={cn(
-                "size-3 transition-transform",
-                open ? "rotate-180" : "rotate-0"
+                "block py-1.5 pl-4 text-sm leading-snug text-ink-3 transition-colors duration-150 hover:text-ink aria-[current]:text-ink",
+                heading.level === 3 && "pl-8"
               )}
-            />
-          </button>
-        ) : null}
-      </div>
+            >
+              {heading.text}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
 
-      <nav
-        id={collapsible ? "blog-mobile-toc" : undefined}
-        className={cn("mt-3", collapsible && !open ? "hidden" : "block")}
-        aria-label="Table of contents"
-      >
-        <ol className="space-y-1">
-          {headings.map((heading) => (
-            <li key={heading.id}>
-              <Link
-                href={`#${heading.id}`}
-                className={cn(
-                  "block rounded-lg px-2.5 py-1.5 text-sm transition-colors",
-                  heading.level === 3 ? "ml-4" : "",
-                  activeId === heading.id
-                    ? "bg-emerald-muted text-foreground"
-                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
-                )}
-                onClick={() => {
-                  if (collapsible) setOpen(false);
-                }}
-              >
-                {heading.text}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </div>
+  if (!collapsible) {
+    return (
+      <div className={className}>
+        <p className="mb-3 text-sm text-ink-2">On this page</p>
+        {list}
+      </div>
+    );
+  }
+
+  return (
+    <details className={cn("group rounded-xl border border-line bg-surface", className)}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-[15px] [&::-webkit-details-marker]:hidden">
+        On this page
+        <ChevronDown aria-hidden="true" className="size-4 text-ink-3 group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4">{list}</div>
+    </details>
   );
 }

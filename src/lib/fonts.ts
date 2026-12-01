@@ -1,22 +1,18 @@
 import localFont from "next/font/local";
 
-export const clashGrotesk = localFont({
-  src: "../app/fonts/ClashGrotesk-Variable.woff2",
-  variable: "--font-clash-grotesk",
+// Geist Sans and Geist Mono 1.x, SIL OFL 1.1 (src/app/fonts/Geist-OFL.txt),
+// subset to Latin, punctuation, arrows and math. Other scripts use the fallback.
+export const geistSans = localFont({
+  src: "../app/fonts/Geist-Variable.woff2",
+  variable: "--font-geist-sans",
   display: "swap",
-  weight: "200 700",
+  weight: "100 900",
 });
 
-export const satoshi = localFont({
-  src: "../app/fonts/Satoshi-Variable.woff2",
-  variable: "--font-satoshi",
+export const geistMono = localFont({
+  src: "../app/fonts/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
   display: "swap",
-  weight: "300 900",
-});
-
-export const jetbrainsMono = localFont({
-  src: "../app/fonts/JetBrainsMono-Variable.woff2",
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  weight: "100 800",
+  weight: "100 900",
+  preload: false,
 });

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
-import { BlogHeader } from "@/components/layout/blog-header";
+import { SiteHeader } from "@/components/layout/site-header";
 
 export default function BlogsLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <BlogHeader />
-      <main id="main-content" className="overflow-x-clip pt-20 sm:pt-24">
+      <SiteHeader />
+      <main id="main-content" className="overflow-x-clip">
         {children}
       </main>
       <Footer />

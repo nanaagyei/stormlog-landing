@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
-import { BlogCard } from "@/components/blog/blog-card";
+import { ArrowLeft } from "lucide-react";
 import { BlogMarkdown } from "@/components/blog/blog-markdown";
 import { PostTableOfContents } from "@/components/blog/post-table-of-contents";
 import { ReadingProgress } from "@/components/blog/reading-progress";
-import { formatPublished, getBlogPost, getBlogPostSlugs, getSeriesPosts } from "@/lib/blogs";
+import { formatPublished, getBlogPost, getBlogPostSlugs, getSeriesPosts, type BlogPostPreview } from "@/lib/blogs";
+import { OG_SIZE } from "@/lib/og-card";
 import { notFound } from "next/navigation";
 
 type BlogPostPageProps = {
@@ -34,49 +34,28 @@ export async function generateMetadata({
     alternates: { canonical: `/blogs/${post.slug}` },
     openGraph: {
       type: "article",
+      siteName: "Stormlog",
+      publishedTime: post.publishedAt,
+      authors: [post.author],
+      section: post.category,
       title: post.title,
       description: post.description,
       url: `/blogs/${post.slug}`,
-      images: [{ url: post.thumbnail, width: 1200, height: 630, alt: post.title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [post.thumbnail],
+      images: [{ url: `/blogs/${post.slug}/og.png`, ...OG_SIZE, type: "image/png", alt: `${post.title}. Stormlog blog.` }],
     },
   };
 }
 
-function PostNavCard({
-  label,
-  post,
-}: {
-  label: string;
-  post: NonNullable<ReturnType<typeof getBlogPost>>["previousPost"] | NonNullable<ReturnType<typeof getBlogPost>>["nextPost"];
-}) {
-  // Render nothing rather than a dashed box announcing an absence; the
-  // surviving card takes the full width via the grid.
-  if (!post) return null;
-
+function PostLink({ label, post }: { label: string; post: BlogPostPreview }) {
   return (
     <Link
       href={`/blogs/${post.slug}`}
-      className="group block rounded-xl border border-white/[0.06] bg-surface px-5 py-5 transition-all hover:border-white/[0.12] motion-reduce:transition-none"
+      data-spot
+      data-fade
+      className="flex min-h-36 flex-col justify-between rounded-2xl border border-line bg-surface p-6 sm:p-7"
     >
-      <p className="font-mono text-xs uppercase tracking-wider text-muted-dim">
-        {label}
-      </p>
-      <h3 className="mt-2 font-heading text-lg font-semibold text-foreground">
-        {post.title}
-      </h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {post.description}
-      </p>
-      <span className="mt-4 inline-flex items-center gap-1.5 text-sm text-foreground">
-        Read
-        <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" />
-      </span>
+      <span className="text-sm text-ink-3">{label}</span>
+      <span className="mt-6 block text-xl leading-snug font-medium tracking-[-0.025em]">{post.title}</span>
     </Link>
   );
 }
@@ -85,134 +64,72 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
   const post = getBlogPost(slug);
   if (!post) notFound();
-  const seriesLength = getSeriesPosts().length;
+
+  const neighbors = [post.previousPost, post.nextPost].filter((p) => p !== null);
+  const related = post.relatedPosts.filter((p) => !neighbors.some((n) => n.slug === p.slug));
 
   return (
     <>
       <ReadingProgress />
-      <div className="relative">
-        <section className="relative px-4 pb-10 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
-            <Link
-              href="/blogs"
-              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="size-3.5" />
-              Back to blog
-            </Link>
+      <div className="relative -mt-[76px] overflow-x-clip pt-[76px]">
+      <div aria-hidden="true" className="hero-light absolute inset-x-0 top-0 h-[760px]" />
+      <div className="shell relative pt-10 pb-20 lg:pt-14 lg:pb-28">
+        <Link
+          href="/blogs"
+          className="press -ml-2 inline-flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-ink-2 hover:text-ink"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Blog
+        </Link>
 
-            <div className="mt-8">
-              {/* Heading first: DESIGN.md's No Kicker Rule puts metadata below
-                  the heading as a caption, not stacked above it. */}
-              <h1 className="max-w-4xl font-heading text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
-                {post.title}
-              </h1>
-              <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {post.description}
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs">
-                {post.series && (
-                  <>
-                    <span className="rounded-md border border-emerald/20 bg-emerald-muted px-2 py-0.5 font-mono text-xs text-emerald">
-                      Part {post.series.order} of {seriesLength}
-                    </span>
-                    <span className="text-muted-dim" aria-hidden="true">·</span>
-                  </>
-                )}
-                <time
-                  dateTime={post.publishedAt}
-                  className="font-mono text-muted-dim"
-                >
-                  {formatPublished(post.publishedAt)}
-                </time>
-                <span className="text-muted-dim" aria-hidden="true">·</span>
-                {!post.series && (
-                  <span className="rounded-md border border-emerald/20 bg-emerald-muted px-2 py-0.5 font-mono text-xs uppercase tracking-wider text-emerald">
-                    {post.category}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1 font-mono text-muted-dim">
-                  <Clock3 className="size-3" aria-hidden="true" />
-                  {post.readTimeLabel}
-                </span>
-                <span className="font-mono text-muted-dim">{post.author}</span>
-              </div>
-
-              <div className="relative mt-8 overflow-hidden rounded-xl border border-white/[0.06]">
-                <div className="relative aspect-[16/8]">
-                  <Image
-                    src={post.thumbnail}
-                    alt={post.title}
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 75vw, 100vw"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep via-transparent to-transparent" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="relative px-4 pb-10 sm:px-6 lg:px-8 lg:pb-14">
-          <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
-            <div className="min-w-0">
-              <PostTableOfContents
-                headings={post.headings}
-                collapsible
-                className="sticky top-20 z-20 mb-6 lg:hidden"
-              />
-
-              <article
-                id="blog-article-content"
-                className="rounded-xl border border-white/[0.06] bg-surface px-5 py-8 sm:px-7 sm:py-10 lg:px-10"
-              >
-                <BlogMarkdown content={post.content} />
-              </article>
-            </div>
-
-            <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
-              <PostTableOfContents headings={post.headings} />
-            </aside>
-          </div>
-        </section>
-
-        <section className="relative px-4 pb-16 sm:px-6 lg:px-8 lg:pb-20">
-          <div className="mx-auto max-w-6xl">
-            <div className="grid gap-4 md:grid-cols-2">
-              <PostNavCard
-                label={
-                  post.previousPost?.series
-                    ? `Part ${post.previousPost.series.order}`
-                    : "Previous"
-                }
-                post={post.previousPost}
-              />
-              <PostNavCard
-                label={
-                  post.nextPost?.series
-                    ? `Part ${post.nextPost.series.order}`
-                    : "Next"
-                }
-                post={post.nextPost}
-              />
-            </div>
-
-            {post.relatedPosts.length > 0 ? (
-              <div className="mt-10">
-                <span className="font-mono text-xs uppercase tracking-wider text-muted-dim">
-                  Related
-                </span>
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {post.relatedPosts.map((relatedPost) => (
-                    <BlogCard key={relatedPost.slug} post={relatedPost} />
-                  ))}
-                </div>
-              </div>
+        <header className="mt-8 max-w-[64rem]">
+          <h1 className="hero-in text-[clamp(2.25rem,1.4rem+3.4vw,4.5rem)] leading-[1.03] font-medium tracking-[-0.045em]">
+            {post.title}
+          </h1>
+          <p className="lede hero-in mt-6 [animation-delay:80ms]">{post.description}</p>
+          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-3">
+            <time dateTime={post.publishedAt}>{formatPublished(post.publishedAt)}</time>
+            <span>{post.readTimeLabel}</span>
+            <span>{post.author}</span>
+            {post.series ? (
+              <span>
+                Part {post.series.order} of {getSeriesPosts().length}
+              </span>
             ) : null}
+          </p>
+        </header>
+
+        {/* Phones start with the text: the capture is unreadable there and delays the first paint. */}
+        <div data-lay className="mt-12 max-sm:hidden lg:mt-16">
+          <div data-tilt="2">
+            <div data-spot className="rounded-2xl border border-line-strong/60 bg-surface p-2 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)]">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-[#1e1e1e] lg:aspect-[21/9]">
+                <Image src={post.thumbnail} alt="" fill sizes="(min-width: 1296px) 1216px, 94vw" className="object-cover object-[0%_8%]" />
+              </div>
+            </div>
           </div>
-        </section>
+        </div>
+
+        <div className="mt-14 pt-2 lg:mt-20 lg:grid lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-16 lg:pt-14">
+          <div className="min-w-0">
+            <PostTableOfContents headings={post.headings} collapsible className="mb-10 lg:hidden" />
+            <article id="blog-article-content" className="max-w-[48rem]">
+              <BlogMarkdown content={post.content} />
+            </article>
+          </div>
+          <aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
+            <PostTableOfContents headings={post.headings} />
+          </aside>
+        </div>
+
+        <nav aria-label="More articles" className="mt-24 grid gap-5 md:grid-cols-2">
+          {post.previousPost ? <PostLink label="Previous" post={post.previousPost} /> : null}
+          {post.nextPost ? <PostLink label="Next" post={post.nextPost} /> : null}
+          {related.map((item) => (
+            <PostLink key={item.slug} label="Related" post={item} />
+          ))}
+        </nav>
+      </div>
       </div>
     </>
   );

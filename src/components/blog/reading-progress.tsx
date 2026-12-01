@@ -12,7 +12,7 @@ export function ReadingProgress() {
         setProgress(0);
         return;
       }
-      const articleTop = article.offsetTop;
+      const articleTop = article.getBoundingClientRect().top + window.scrollY;
       const articleHeight = article.offsetHeight;
       const viewportHeight = window.innerHeight;
       const scrollPosition = window.scrollY;
@@ -35,7 +35,7 @@ export function ReadingProgress() {
       {/* scaleX rather than width: transform is compositor-only, so this does
           not trigger layout on every scroll frame. */}
       <div
-        className="h-full origin-left bg-emerald transition-transform duration-200 ease-out motion-reduce:transition-none"
+        className="h-full origin-left bg-brand transition-transform duration-200 ease-out motion-reduce:transition-none"
         style={{ transform: `scaleX(${progress / 100})` }}
       />
     </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MAINTAINERS, type Person } from "@/data/content";
+import { useCallback, useEffect, useState } from "react";
+import { MAINTAINERS, type Person } from "@/data/people";
+import { OPTIONAL_STORAGE, allowsPreferences } from "@/lib/consent";
 import { EXTERNAL_LINKS } from "@/data/navigation";
 
 type FetchStatus = "loading" | "loaded" | "error";
@@ -13,8 +14,9 @@ interface GitHubContributor {
   contributions: number;
 }
 
-const CACHE_KEY = "stormlog:contributors:v1";
+const CACHE_KEY = OPTIONAL_STORAGE.contributors;
 const CACHE_TTL = 1000 * 60 * 60 * 6; // 6 hours
+const FETCH_TIMEOUT = 8000;
 const MAX_CONTRIBUTORS = 30;
 
 /** Pull `owner` and `repo` out of a `https://github.com/owner/repo` URL. */
@@ -44,6 +46,7 @@ function toContributors(data: GitHubContributor[]): Person[] {
 }
 
 function readCache(): Person[] | null {
+  if (!allowsPreferences()) return null;
   try {
     const raw = sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
@@ -56,6 +59,7 @@ function readCache(): Person[] | null {
 }
 
 function writeCache(data: Person[]) {
+  if (!allowsPreferences()) return;
   try {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
   } catch {
@@ -66,16 +70,26 @@ function writeCache(data: Person[]) {
 /**
  * Fetches the repository's contributors from the public GitHub API so the
  * landing page recognises everyone who has shipped code, not just the curated
- * maintainers. Results are cached in `sessionStorage` and the hook fails
+ * maintainers. With consent, results are cached in `sessionStorage`. The hook fails
  * gracefully (empty list) when the API is unavailable or rate-limited.
  */
 export function useContributors() {
   const [contributors, setContributors] = useState<Person[]>([]);
   const [status, setStatus] = useState<FetchStatus>("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = useCallback(() => {
+    setStatus("loading");
+    setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    const timeout = setTimeout(
+      () => controller.abort(new DOMException("Timed out", "TimeoutError")),
+      FETCH_TIMEOUT
+    );
 
     // Resolved through a microtask so no setState runs synchronously inside the
     // effect body (avoids cascading renders), while still hydrating cleanly.
@@ -116,13 +130,15 @@ export function useContributors() {
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
         if (active) setStatus("error");
-      });
+      })
+      .finally(() => clearTimeout(timeout));
 
     return () => {
       active = false;
+      clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
-  return { contributors, status };
+  return { contributors, status, retry };
 }

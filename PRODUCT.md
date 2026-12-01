@@ -16,7 +16,7 @@ Secondary audiences (address only where it costs the primaries nothing): OSS dev
 
 ## Product Purpose
 
-Stormlog is an open-source GPU memory profiler for PyTorch, TensorFlow, and JAX teams. It gives real-time visibility into GPU memory while a workload is running, detects leaks and anomalies, and exports the evidence as artifacts that outlive the process.
+Stormlog is an open-source memory and performance profiling toolkit for ML training and inference. It records memory while a workload trains and latency while a model serves, then analyzes, compares and diagnoses the saved runs. Training and inference are equal pillars.
 
 This repository is the **landing page and blog** for that product — not the profiler itself. The profiler lives at https://github.com/Silas-Asamoah/stormlog.
 
@@ -49,42 +49,42 @@ The honest competitive frame is `nvidia-smi` + `torch.cuda.memory_stats()` + PyT
 - Leak detection and suspicious-growth signals; anomaly filtering with rank-aware diagnostics for distributed runs.
 - Artifact capture, reload, and comparison across sessions.
 - Timeline plots and HTML reports; JSON and CSV exports.
-- Frameworks: PyTorch, TensorFlow, JAX/XLA.
+- Frameworks: PyTorch, TensorFlow, JAX/XLA, MLX.
 - CPU-compatible workflows so profiling routines can be prepared and tested before moving to GPU infrastructure.
 - `stormlog infer profile` — controlled load against any OpenAI-compatible Chat Completions endpoint, reporting end-to-end latency and TTFT percentiles (streaming and non-streaming), requests/sec and token throughput under configurable concurrency, token accounting from server usage metadata with a tokenizer fallback, and peak sampled device memory where telemetry is available. Verified against vLLM, SGLang, TensorRT-LLM, MLX-LM, and hosted gateways.
 - MLflow and Weights & Biases exporters for experiment tracking (as of 0.3.9).
+- `stormlog infer diagnose` and `stormlog infer compare`, Prometheus and OTLP export, and MLX memory capture with `mlxmemprof` (as of 0.4.3).
+- On main, unpublished as of 2026-11-30: the experimental CUPTI collector (`--trace cupti`).
 
 **Site constraints and mechanics**
-- Next.js 16 / React 19 / TypeScript 5 / Tailwind 4 app; deployed to Vercel, gated on GitHub Actions CI (`lint`, `typecheck`, `build`) — feature branches do not auto-deploy.
-- Copy is centralized in `src/data/content.ts`; navigation and external links in `src/data/navigation.ts`. Design work should edit content there, not inline in components.
+- Next.js 16 / React 19 / TypeScript 5 / Tailwind 4 app; deployed to Vercel, gated on GitHub Actions CI (`lint`, `typecheck`, `build`) — every non-main branch gets a Vercel preview.
+- Section copy sits in the section components in `src/components/sections/`. Navigation, external links, people, screenshots, captures and comparison cases are in `src/data/`.
 - The package version resolves from PyPI at runtime with a one-hour cache; `src/data/stormlog-version.ts` is its build-time offline fallback. The release features display the reviewed `updates.json` version. Never hardcode either version in a component.
 - The "What's New" feed is data-driven from `src/data/updates.json`, and previous summaries live in `src/data/release-history.json`. Both are validated and synced by `scripts/generate-updates.mjs` through reviewed bot PRs. Release copy must display its authored content version, which may temporarily trail the live package version.
 - Blog articles are markdown files in `articles/`, registered in `src/data/blogs.ts`.
-- Motion is GSAP (ScrollTrigger) plus Framer Motion, with an existing `use-reduced-motion` hook. Theming is `next-themes`.
+- Motion is Lenis and GSAP ScrollTrigger, a WebGL2 hero, and Framer Motion for the segmented control and navigation; see `docs/website-redesign/DESIGN-SYSTEM.md`. The theme is dark only.
 
 **Terminology (use exactly)**
-- "GPU memory profiler", not "monitor" or "dashboard". "Artifacts" for exported evidence. "TUI" (Textual TUI). "Leak detection", "anomaly signals", "thresholds". "Rank-aware" for distributed. `stormlog infer profile` for inference profiling.
-
-**Known open item:** `src/data/blogs.ts` and `src/app/blogs/page.tsx` reference `/images/stormlog-preview.png`, which is deleted in the working tree. Broken until repointed.
+- "Memory and performance profiling toolkit", or "profiler" for short. Not "monitor" or "dashboard". "Artifacts" for exported evidence. "TUI" (Textual TUI). "Leak detection", "anomaly signals", "thresholds". "Rank-aware" for distributed. `stormlog infer profile` for inference profiling.
 
 ## Brand Commitments
 
 - **Name:** Stormlog. Always one word, capital S. The CLI is lowercase `stormlog`.
-- **Logo (confirmed, binding):** the new stacked-layers mark — three offset isometric layers, the middle one accented — in near-black with a mint/spring green accent. Files are in the working tree (`public/stormlog_newlogo_1.png`, `public/stormlog_newlogo_5.png`, `public/images/stormlog_newlogo_2..4.png`) with regenerated favicons, apple-touch icon, and `site.webmanifest`. This is the committed identity: future work should wire it into the header, footer, and OG imagery and retire the old `stormlog-icon` assets. None of the new files are referenced by code yet.
+- **Logo (confirmed, binding):** the new stacked-layers mark — three offset isometric layers, the middle one accented — in near-black with a mint/spring green accent. The vector mark is `src/components/ui/stormlog-mark.tsx`.
 - **Voice:** technical, evidence-first, no hype. Speaks to engineers who have already been burned. Existing copy states mechanisms and outcomes ("See GPU memory before it breaks your training") rather than adjectives; preserve that register.
 - **Open-source posture is part of the brand.** Maintainers, repository, issues, and contribution paths are shown publicly and by name.
 
 ## Evidence on Hand
 
 **Real and citable**
-- `public/images/tui-1.png` … `tui-7.png` — genuine captures of the shipped Textual TUI (overview, PyTorch profiles, live monitoring, visualization exports, diagnostics, CLI actions). Confirmed valid proof assets.
-- `public/images/overview.mp4` / `overview.mov` — product overview video.
+- `public/images/*-current.png`: genuine captures copied from the upstream documentation.
+- `src/data/captures.json`: runs recorded for this site, with the scripts in `docs/website-redesign/captures/`. Small laptop runs, never to be presented as benchmarks.
 - Real maintainers, named with GitHub profiles: Prince Agyei Tuffour (@nanaagyei), Silas Asamoah (@Silas-Asamoah), Derrick Dwamena (@dwamenad). Contributors are fetched live from the GitHub API at runtime.
-- Public artifacts: the GitHub repository, Read the Docs documentation, the PyPI package, and the reviewed release feed in `updates.json` (currently 0.4.2, vLLM incident watching).
+- Public artifacts: the GitHub repository, Read the Docs documentation, the PyPI package, and the reviewed release feed in `updates.json`.
 - Six published blog articles in `articles/`.
 
-**Illustrative, not measured — must never be presented as benchmarks**
-- The workflow section's before/after figures ("Peak allocated: 2.04 GB → 0.09 GB", "OOM at batch_size=64 → stable again", "50 epochs completed, zero OOM interruptions") and the sample TUI/CLI output blocks in `WORKFLOW_STEPS` are plausible examples, not results from a run. Keep them visibly framed as examples. If a real benchmark is ever produced, it replaces these and may then be cited as fact.
+**Contract fixtures, not measurements**
+- `src/data/comparison.ts` holds cases from the upstream comparison contract tests. The site labels them as such.
 
 **Absent — do not fabricate**
 - No users, testimonials, logos, adoption counts, download numbers, star counts, case studies, or third-party benchmarks exist. No pricing, licensing tiers, or enterprise offering. Any future design that wants social proof must ask for real material or do without it.
@@ -99,4 +99,4 @@ The honest competitive frame is `nvidia-smi` + `torch.cuda.memory_stats()` + PyT
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA is the stated baseline: AA contrast in both themes, full keyboard operability, and visible focus. Motion is a specific risk here — the site leans on GSAP ScrollTrigger and Framer Motion — so all of it must degrade cleanly under `prefers-reduced-motion`, using the existing `src/hooks/use-reduced-motion.ts`.
+WCAG 2.2 AA is the stated baseline: AA contrast, full keyboard operability, and visible focus. Content is visible without JavaScript and without animation. All motion must degrade cleanly under `prefers-reduced-motion`.

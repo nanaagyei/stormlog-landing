@@ -1,77 +1,80 @@
 {
   "$schema": "./updates.schema.json",
-  "version": "0.4.3",
-  "releasedAt": "2026-10-27",
-  "whatsNewKey": "2026-10-v0-4-3",
+  "version": "0.4.4",
+  "releasedAt": "2026-12-10",
+  "whatsNewKey": "2026-12-v0-4-4",
   "meta": {
     "eyebrow": "Latest release",
     "title": "What's new in Stormlog",
-    "description": "Stormlog 0.4.3 adds inference diagnostics, SLO comparison, MLX support, and OpenTelemetry export. Compare inference runs, diagnose performance regressions, and export metrics and traces to observability backends."
+    "description": "Stormlog 0.4.4 ships Studio Web UI for interactive profiling analysis, hardens CUPTI inference tracing, adds baseline comparison queries, and improves MLX and security. Analyze GPU memory interactively, compare performance against baselines, and export profiles via Studio's REST API."
   },
   "updates": [
     {
-      "id": "infer-diagnostics",
-      "kicker": "Inference diagnostics",
-      "title": "Diagnose slow windows and compare inference runs",
-      "summary": "stormlog infer diagnose explains slow windows in a recorded run, and stormlog infer compare judges a candidate against a baseline over repeated runs. Server metadata is captured so runs can be checked for comparability first.",
+      "id": "studio-web-ui",
+      "kicker": "Studio Web UI",
+      "title": "Interactive profiling analysis and REST API",
+      "summary": "Stormlog Studio is a web-based profiling analysis platform with column-store indexing, resumable artifact reading, metric catalogs, and REST API routes for slice queries. Run stormlog studio to launch the server and browse GPU memory profiles interactively.",
       "highlights": [
-        "Run infer diagnose to explain slow windows with incident evidence",
-        "Compare two inference arms with infer compare for A/B testing",
-        "Verify server descriptions and run comparability before analysis",
-        "Score qualification against injected ground truth for fault injection",
-        "Run inference experiment plans on fresh verified servers"
+        "Launch Studio server and browse profiles in a web UI",
+        "REST API for querying profile slices and metrics",
+        "Column-store indexing for fast analytical queries",
+        "Resumable artifact reader for large profiles",
+        "Selection analysis and aggregated summaries",
+        "Metric catalog and built-in performance metrics"
       ],
-      "command": "stormlog infer diagnose run.jsonl",
+      "command": "stormlog studio --artifacts /path/to/artifacts",
       "codeLabel": "bash",
-      "code": "# Explain slow windows in a recorded run\nstormlog infer diagnose run.jsonl\n\n# Gate a candidate against a baseline\nstormlog infer compare --baseline base-*.jsonl --candidate cand-*.jsonl --gate 'client.e2e.p95=non-inferiority:0.05'",
+      "code": "# Launch Studio server on localhost:8080\nstormlog studio --artifacts ./profiles\n\n# Query profiles via REST API\ncurl http://localhost:8080/api/v1/artifacts/run-id/slice \\\n  -d '{\"selection\": {\"time_range\": [0, 1000]}}' \\\n  -H 'Content-Type: application/json'",
       "href": "#whats-new"
     },
     {
-      "id": "telemetry-export",
-      "kicker": "Telemetry export",
-      "title": "Export Prometheus metrics and OTLP spans",
-      "summary": "Profiles can expose Prometheus metrics while they run, and send request spans to an OpenTelemetry collector or a file.",
+      "id": "cupti-tracing",
+      "kicker": "CUPTI inference tracing",
+      "title": "Native GPU kernel profiling for inference",
+      "summary": "Experimental --trace cupti flag captures NVIDIA GPU kernels during inference profiling using native probe evaluation. Hardened with review fixes for stability and correctness.",
       "highlights": [
-        "Export Prometheus metrics while inference profiles run",
-        "Send spans to OpenTelemetry collector or file for trace analysis",
-        "Report collect-server health to Prometheus for monitoring",
-        "Bounded export building blocks for extensibility",
-        "Hardened span close and service identity tracking"
+        "Capture GPU kernel traces during inference with --trace cupti",
+        "Native CUDA profiling integration via CUPTI",
+        "Hardened kernel annotation and timing",
+        "Review fixes for probe evaluation and correctness"
       ],
-      "command": "pip install --upgrade \"stormlog>=0.4.3\"",
+      "command": "stormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl --trace cupti",
       "codeLabel": "bash",
-      "code": "# Expose Prometheus metrics while the profile runs\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl --prometheus-listen 127.0.0.1:9464\n\n# Write OTLP spans to a file\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl --otlp-file spans.jsonl",
-      "href": "#whats-new",
-      "externalLink": "https://stormlog.readthedocs.io/en/latest/inference_export.html"
-    },
-    {
-      "id": "mlx-support",
-      "kicker": "MLX runtime",
-      "title": "Profile MLX on Apple Silicon",
-      "summary": "mlxmemprof captures MLX memory in another process, the terminal UI has an MLX tab, and inference profiling covers MLX-LM, oMLX and MLX-Audio servers.",
-      "highlights": [
-        "Lazy Metal runtime profiling and passive session tracking",
-        "CLI capture and offline analysis for MLX inference",
-        "Text and audio profiling with scoped server evidence",
-        "TUI integration for artifact browsing and analysis"
-      ],
-      "command": "mlxmemprof run --output artifacts/mlx-run -- workload.py",
-      "codeLabel": "bash",
-      "code": "# Capture an MLX workload, then read the bundle\nmlxmemprof run --output artifacts/mlx-run -- workload.py\nmlxmemprof analyze artifacts/mlx-run",
+      "code": "# Profile inference with CUPTI GPU kernel tracing\nstormlog infer profile \\\n  --base-url http://127.0.0.1:8000/v1 \\\n  --model gpt-4o-mini \\\n  --output run.jsonl \\\n  --trace cupti",
       "href": "#whats-new"
     },
     {
-      "id": "compact-artifacts",
-      "kicker": "Artifact optimization",
-      "title": "Smaller inference artifacts",
-      "summary": "Inference contexts are stored in a compact form, and the diagnosis and comparison commands read both forms.",
+      "id": "baseline-comparison",
+      "kicker": "Baseline comparison",
+      "title": "Query and compare performance against baselines",
+      "summary": "New stormlog infer compare query subcommand ranks, windows, sessions, and issues against their baselines. Gate decisions on comparative performance metrics for regression detection.",
       "highlights": [
-        "Compact inference contexts to reduce storage overhead",
-        "Upstream measured about 32% smaller on its audit workload"
+        "Compare rank, window, session or issue against baseline",
+        "Query-based comparison with gating on metrics",
+        "Fingerprinting improvements for scope and flag tracking",
+        "Outlier detection and comparison analysis"
       ],
-      "command": "pip install --upgrade \"stormlog>=0.4.3\"",
+      "command": "stormlog infer compare query --baseline baseline.jsonl --candidate run.jsonl --metric 'e2e.p95'",
       "codeLabel": "bash",
-      "code": "# New artifacts are compact by default\nstormlog infer profile --base-url http://127.0.0.1:8000/v1 --model MODEL --output run.jsonl",
+      "code": "# Compare candidate against baseline on specific metrics\nstormlog infer compare query \\\n  --baseline baseline-*.jsonl \\\n  --candidate candidate-*.jsonl \\\n  --rank-by 'client.e2e.p95' \\\n  --group-by window",
+      "href": "#whats-new"
+    },
+    {
+      "id": "stability-fixes",
+      "kicker": "Stability improvements",
+      "title": "MLX, inference, and security hardening",
+      "summary": "Fixed MLX inference cancellation, association, and CLI behaviors. Hardened inference URL parsing, profiler memory accounting, and security attribution. Resolved Python 3.13+ signal handling and GC pause issues in qualification tests.",
+      "highlights": [
+        "Fix MLX cancellation, association, and TUI behaviors",
+        "Stop five crashes on malformed inference URLs",
+        "Harden profiler memory accounting and sampling",
+        "Fix Python 3.13+ SIGINT test hangs",
+        "Security hardening for attribution, telemetry, and artifact writes",
+        "Improve OTLP and Kineto integration robustness"
+      ],
+      "command": "pip install --upgrade \"stormlog>=0.4.4\"",
+      "codeLabel": "bash",
+      "code": "# Update to latest stable version with all fixes\npip install --upgrade stormlog\n\n# Verify installation\nstormlog --version",
       "href": "#whats-new"
     }
   ]

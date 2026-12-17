@@ -80,6 +80,30 @@
         }
       ],
       "releaseUrl": "https://github.com/Silas-Asamoah/stormlog/releases/tag/v0.4.2"
+    },
+    {
+      "version": "0.4.3",
+      "releasedAt": "2026-10-27",
+      "summary": "Stormlog 0.4.3 adds inference diagnostics, SLO comparison, MLX support, and OpenTelemetry export. Compare inference runs, diagnose performance regressions, and export metrics and traces to observability backends.",
+      "features": [
+        {
+          "title": "Diagnose slow windows and compare inference runs",
+          "summary": "stormlog infer diagnose explains slow windows in a recorded run, and stormlog infer compare judges a candidate against a baseline over repeated runs. Server metadata is captured so runs can be checked for comparability first."
+        },
+        {
+          "title": "Export Prometheus metrics and OTLP spans",
+          "summary": "Profiles can expose Prometheus metrics while they run, and send request spans to an OpenTelemetry collector or a file."
+        },
+        {
+          "title": "Profile MLX on Apple Silicon",
+          "summary": "mlxmemprof captures MLX memory in another process, the terminal UI has an MLX tab, and inference profiling covers MLX-LM, oMLX and MLX-Audio servers."
+        },
+        {
+          "title": "Smaller inference artifacts",
+          "summary": "Inference contexts are stored in a compact form, and the diagnosis and comparison commands read both forms."
+        }
+      ],
+      "releaseUrl": "https://github.com/Silas-Asamoah/stormlog/releases/tag/v0.4.3"
     }
   ]
 }

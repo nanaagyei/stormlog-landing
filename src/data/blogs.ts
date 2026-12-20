@@ -39,6 +39,50 @@ export interface BlogRegistryEntry {
 
 export const BLOG_POSTS: BlogRegistryEntry[] = [
   {
+    slug: "choose-your-first-workflow",
+    publishedAt: "2026-12-19",
+    articleFile: "stormlog_guide_first_workflow.md",
+    title: "Choose Your First Stormlog Workflow: CLI, Python API, or TUI",
+    description:
+      "Go from pip install stormlog to a saved capture, and pick the entry point that fits what you're profiling and how you want to look at it.",
+    category: "Guide",
+    thumbnail: "/images/blog/choose-your-first-workflow.webp",
+    relatedSlugs: ["getting-started", "artifacts-explained"],
+  },
+  {
+    slug: "reproducible-inference-profile",
+    publishedAt: "2026-12-19",
+    articleFile: "stormlog_guide_reproducible_inference.md",
+    title: "Run a Reproducible Inference Profile with Stormlog",
+    description:
+      "Fix when requests arrive, what prompts share, and what the cache starts from, then use the workload digest to check two runs sent the same load.",
+    category: "Guide",
+    thumbnail: "/images/blog/reproducible-inference-profile.webp",
+    relatedSlugs: ["read-an-slo-report", "jax-and-inference-profiling"],
+  },
+  {
+    slug: "read-an-slo-report",
+    publishedAt: "2026-12-19",
+    articleFile: "stormlog_guide_slo_report.md",
+    title: "Read a Stormlog SLO Report: Goodput, Attainment Bounds, and What p99 Hides",
+    description:
+      "Attach a latency SLO to an inference run, read attainment and goodput as bounds, and see how a passing percentile can hide dropped requests.",
+    category: "Guide",
+    thumbnail: "/images/blog/read-an-slo-report.webp",
+    relatedSlugs: ["reproducible-inference-profile", "watch-vllm-for-incidents"],
+  },
+  {
+    slug: "watch-vllm-for-incidents",
+    publishedAt: "2026-12-19",
+    articleFile: "stormlog_guide_infer_watch.md",
+    title: "Watch a vLLM Server for Incidents with stormlog infer watch",
+    description:
+      "Run a watcher beside vLLM that fires only on sustained conditions and saves bounded evidence, and learn what its report can and cannot establish.",
+    category: "Guide",
+    thumbnail: "/images/blog/watch-vllm-for-incidents.webp",
+    relatedSlugs: ["read-an-slo-report", "reproducible-inference-profile"],
+  },
+  {
     slug: "jax-and-inference-profiling",
     publishedAt: "2026-06-09",
     articleFile: "stormlog_jax_inference_update.md",

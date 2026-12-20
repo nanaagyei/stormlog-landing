@@ -6,6 +6,7 @@ import { FinalCta } from "@/components/sections/final-cta";
 import { Hero } from "@/components/sections/hero";
 import { Inference } from "@/components/sections/inference";
 import { Mission } from "@/components/sections/mission";
+import { Newsletter } from "@/components/sections/newsletter";
 import { OpenSource } from "@/components/sections/open-source";
 import { ProductFrame } from "@/components/sections/product-frame";
 import { Quickstart } from "@/components/sections/quickstart";
@@ -33,6 +34,7 @@ export default function Home() {
         <Quickstart />
         <Releases />
         <OpenSource />
+        <Newsletter />
         <FinalCta />
       </main>
       <Footer />

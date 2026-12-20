@@ -113,6 +113,14 @@ Vercel's Git integration handles all deployments:
 
 1. Create or import the project in [Vercel](https://vercel.com/new) and connect this GitHub repo.
 2. Keep `main` as your production branch in Vercel.
+3. For the homepage newsletter form, add these environment variables (Production and Preview):
+
+   | Variable | Value |
+   | --- | --- |
+   | `MAILERLITE_API_KEY` | A MailerLite API token (MailerLite → Integrations → API) |
+   | `MAILERLITE_GROUP_ID` | The ID of the "Newsletter: website" group |
+
+   Without them, `POST /api/subscribe` answers 503 and the form shows a "try again later" message. Joining the group starts the "Welcome series" automation in MailerLite, once per subscriber.
 
 ---
 

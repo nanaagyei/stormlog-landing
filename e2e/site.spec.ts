@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const CONTRIBUTORS = "https://api.github.com/repos/**/contributors**";
 const POST = "/blogs/memory-leak-walkthrough";
 const LEGAL = ["/legal/terms", "/legal/privacy", "/legal/cookies"];
+const GUIDES = ["choose-your-first-workflow", "reproducible-inference-profile", "read-an-slo-report", "watch-vllm-for-incidents"].map((slug) => `/blogs/${slug}`);
 const person = (login: string, type = "User") => ({
   login,
   type,
@@ -22,7 +23,7 @@ const overflow = (page: Page) =>
 for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
   test(`no page overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/blogs", POST, ...LEGAL]) {
+    for (const path of ["/", "/blogs", POST, ...GUIDES, ...LEGAL]) {
       await page.goto(path);
       // Tilted frames project wider than they lay out, so wait for the effects.
       await expect(page.locator("html")).toHaveClass(/lenis/);
@@ -32,7 +33,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
   });
 }
 
-for (const path of ["/", "/blogs", POST, ...LEGAL]) {
+for (const path of ["/", "/blogs", POST, ...GUIDES, ...LEGAL]) {
   test(`no console errors or axe violations on ${path}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -349,7 +350,7 @@ test("every page has its own link preview and icons", async ({ request }) => {
   let html = "";
   const seen = new Set<string>();
   const slugs = ["getting-started", "introducing-stormlog", "jax-and-inference-profiling", "memory-leak-walkthrough", "artifacts-explained", "distributed-diagnostics"];
-  for (const path of ["/", "/blogs", ...slugs.map((slug) => `/blogs/${slug}`), ...LEGAL]) {
+  for (const path of ["/", "/blogs", ...slugs.map((slug) => `/blogs/${slug}`), ...GUIDES, ...LEGAL]) {
     html = await (await request.get(path)).text();
     const content = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
     const image = new URL(content("og:image")!);
@@ -360,7 +361,7 @@ test("every page has its own link preview and icons", async ({ request }) => {
     const body = await (await request.get(image.pathname + image.search)).body();
     expect([body.readUInt32BE(16), body.readUInt32BE(20)], path).toEqual([1200, 630]);
   }
-  expect(seen.size).toBe(11);
+  expect(seen.size).toBe(15);
   const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]*)"/g)];
   expect(icons.length).toBe(3);
   for (const [, href] of icons) expect((await request.get(href)).ok(), href).toBe(true);
@@ -440,4 +441,74 @@ test("absolute addresses have no doubled slashes", async ({ request }) => {
     expect(body, path).toContain("https://www.stormlog.dev");
     expect(body.match(/https:\/\/www\.stormlog\.dev\/\/[^"<\s]*/g) ?? [], path).toEqual([]);
   }
+});
+
+test("blog figures respond to the keyboard", async ({ page }) => {
+  await page.goto("/blogs/watch-vllm-for-incidents");
+  const figure = page.locator("figure:not([data-rehype-pretty-code-figure])").filter({ has: page.locator("[aria-live]") });
+  const summary = figure.locator("[aria-live]");
+  await expect(summary).toContainText("first fired at 199 s");
+  await figure.getByRole("slider", { name: /hold_seconds/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(summary).toContainText("first fired at 204 s");
+
+  await page.goto("/blogs/choose-your-first-workflow");
+  const picker = page.locator("figure").filter({ hasText: "Pick an entry point" }).last();
+  // The radios are visually hidden inside their labels, so click what a visitor sees.
+  await picker.getByText("An inference server").click();
+  await picker.getByText("Live, in a terminal").click();
+  await expect(picker.locator("[aria-live]")).toContainText("stormlog infer watch");
+});
+
+test.describe("newsletter form", () => {
+  const form = (page: Page) => page.locator("#newsletter");
+
+  test("morphs to a spinner, then confirms with a toast", async ({ page }) => {
+    await page.route("**/api/subscribe", async (route) => {
+      await new Promise((r) => setTimeout(r, 400));
+      await route.fulfill({ json: { status: "subscribed" } });
+    });
+    await page.goto("/");
+    await form(page).getByLabel("Email address").fill("someone@example.com");
+    await form(page).getByRole("button", { name: "Subscribe" }).click();
+    await expect(form(page).getByRole("button", { name: "Subscribing" })).toHaveAttribute("aria-busy", "true");
+    await expect(form(page).getByRole("button", { name: "Subscribed" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "You're subscribed" })).toBeVisible();
+    await expect(form(page).getByLabel("Email address")).toHaveValue("");
+  });
+
+  test("tells a returning subscriber they're already on the list", async ({ page }) => {
+    await page.route("**/api/subscribe", (route) => route.fulfill({ json: { status: "already" } }));
+    await page.goto("/");
+    await form(page).getByLabel("Email address").fill("someone@example.com");
+    await form(page).getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "already subscribed" })).toBeVisible();
+  });
+
+  test("shows the server's error and lets the visitor retry", async ({ page }) => {
+    await page.route("**/api/subscribe", (route) => route.fulfill({ status: 502, json: { error: "Something went wrong on our side. Please try again." } }));
+    await page.goto("/");
+    const input = form(page).getByLabel("Email address");
+    await input.fill("someone@example.com");
+    await form(page).getByRole("button", { name: "Subscribe" }).click();
+    await expect(form(page)).toContainText("Something went wrong on our side");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(form(page).getByRole("button", { name: "Subscribe" })).toBeEnabled();
+  });
+
+  test("rejects an invalid address without calling the server", async ({ page }) => {
+    let called = false;
+    await page.route("**/api/subscribe", (route) => ((called = true), route.fulfill({ json: { status: "subscribed" } })));
+    await page.goto("/");
+    await form(page).getByLabel("Email address").fill("not-an-email");
+    await form(page).getByRole("button", { name: "Subscribe" }).click();
+    await expect(form(page)).toContainText("Enter a valid email address.");
+    expect(called).toBe(false);
+  });
+});
+
+test("subscribe API validates input before calling MailerLite", async ({ request }) => {
+  expect((await request.post("/api/subscribe", { data: { email: "nope" } })).status()).toBe(400);
+  const bot = await request.post("/api/subscribe", { data: { email: "a@b.co", company: "Acme" } });
+  expect(await bot.json()).toEqual({ status: "subscribed" });
 });

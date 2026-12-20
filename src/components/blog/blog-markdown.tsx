@@ -7,6 +7,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "@/components/blog/code-block";
+import { BlogFigure } from "@/components/blog/figures";
 import { resolveBlogHref } from "@/lib/blogs";
 
 interface BlogMarkdownProps {
@@ -85,6 +86,8 @@ const markdownComponents: Components = {
     const hastNode = node as Element | undefined;
     const code = getNodeText(hastNode).replace(/\n$/, "");
     const language = getPreLanguage(hastNode);
+
+    if (language === "figure") return <BlogFigure name={code.trim()} />;
 
     return (
       <CodeBlock code={code} language={language}>

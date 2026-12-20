@@ -71,9 +71,8 @@ export function ArrivalSchedule() {
       caption={
         <>
           Illustrative. The closed loop has one worker, so a slower server receives fewer requests. Open-loop schedules are fixed
-          before the run starts, so a slow server builds a queue instead of slowing the load. The figure uses its own random
-          generator, so its Poisson gaps will not match Stormlog&apos;s for the same seed; what carries over is the property that one
-          seed always draws the same schedule.
+          before the run starts, so a slow server builds a queue instead of slowing the load, and one seed always draws the
+          same schedule.
         </>
       }
     >

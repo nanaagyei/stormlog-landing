@@ -46,7 +46,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Go from pip install stormlog to a saved capture, and pick the entry point that fits what you're profiling and how you want to look at it.",
     category: "Guide",
-    thumbnail: "/images/tui-cli-actions-current.png",
+    thumbnail: "/images/blog/choose-your-first-workflow.webp",
     relatedSlugs: ["getting-started", "artifacts-explained"],
   },
   {
@@ -57,7 +57,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Fix when requests arrive, what prompts share, and what the cache starts from, then use the workload digest to check two runs sent the same load.",
     category: "Guide",
-    thumbnail: "/images/infer-diagnose-current.png",
+    thumbnail: "/images/blog/reproducible-inference-profile.webp",
     relatedSlugs: ["read-an-slo-report", "jax-and-inference-profiling"],
   },
   {
@@ -68,7 +68,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Attach a latency SLO to an inference run, read attainment and goodput as bounds, and see how a passing percentile can hide dropped requests.",
     category: "Guide",
-    thumbnail: "/images/tui-visualizations-current.png",
+    thumbnail: "/images/blog/read-an-slo-report.webp",
     relatedSlugs: ["reproducible-inference-profile", "watch-vllm-for-incidents"],
   },
   {
@@ -79,7 +79,7 @@ export const BLOG_POSTS: BlogRegistryEntry[] = [
     description:
       "Run a watcher beside vLLM that fires only on sustained conditions and saves bounded evidence, and learn what its report can and cannot establish.",
     category: "Guide",
-    thumbnail: "/images/tui-monitoring-current.png",
+    thumbnail: "/images/blog/watch-vllm-for-incidents.webp",
     relatedSlugs: ["read-an-slo-report", "reproducible-inference-profile"],
   },
   {
